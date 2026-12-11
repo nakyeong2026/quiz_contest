@@ -26,3 +26,11 @@
 | RLS Enabled No Policy(INFO) | `qz_ai_calls` | 의도함. 이 표는 누구도 직접 읽거나 쓰지 않고 DB 함수(`qz_ai_begin`, `qz_ai_finish`)만 쓴다. 표 권한도 없음(위 H-14c 시험에서 42501) |
 | anon이 SECURITY DEFINER 함수 실행(WARN) | `qz_leaderboard` 1개 | 의도함. 순위표는 로그인 없이도 보여야 하고(공고 2.3절 4번), 반환 열은 순위·표시 이름·점수·풀이 시간뿐이다(이메일·정답 없음) |
 | authenticated가 SECURITY DEFINER 함수 실행(WARN) | `qz_` 함수 17개 | 의도함. 표에 쓰기 권한을 주지 않고 쓰기를 규칙 검사 함수로만 하는 설계(설계 1장 원칙 1). 각 함수는 첫 줄에서 로그인·주인·시각을 검사하고, 위 D 시험 93개로 막히는 것을 확인했다 |
+
+## 깃허브 로그인 로컬 확인 (2026-12-11 금 23:51 KST, 커밋 `afe806d`, http://localhost:3000)
+- 설정(사용자가 브라우저에서 직접): 깃허브 OAuth 앱 `quiz-contest`(Redirect URI = Supabase `/auth/v1/callback`), Supabase GitHub 공급자 켬(Client ID·secret은 사용자가 직접 입력, 대화·캡처에 없음), URL Configuration의 Site URL `http://localhost:3000`, Redirect URLs `http://localhost:3000/**`
+- 앱 안 브라우저에서 `login-github`를 누르니 깃허브 「Sign in to GitHub to continue to quiz-contest」로 이동함(Claude 확인)
+- 사용자 크롬에서 깃허브 로그인 → Authorize quiz-contest → `/onboarding` 도착 → 표시 이름 「퀴즈마스터」, 역할 출제자 저장
+- DB 확인(MCP, 이메일은 출력 안 함): `qz_profiles` 1행 「퀴즈마스터 / setter / github」, 23:51:29 KST
+- 아직: 배포 주소(Vercel)에서 같은 확인. 배포 뒤 Site URL과 Redirect URLs, 깃허브 Homepage URL에 배포 주소를 더해야 함
+- 참고: Supabase 대시보드에 「12월 15일 23:15 ~ 16일 00:15 점검 예정」 띠가 보임(마감 뒤, 채점 기간과 겹칠 수 있음)
