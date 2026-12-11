@@ -91,10 +91,16 @@ export function AttemptForm(props: Props) {
   }, [props.serverNow]);
 
   // 화면 이탈 감지: 「화면 안 → 밖」으로 바뀔 때 한 번만 기록
+  // 새로 고침이나 다른 주소로 이동하며 페이지를 떠날 때도 브라우저가 hidden 신호를 보내므로,
+  // beforeunload/pagehide가 오면 그 뒤 신호는 세지 않는다(다른 탭·창으로 옮긴 것이 아님).
   useEffect(() => {
     let inside = document.visibilityState === "visible";
+    let unloading = false;
+    const markUnloading = () => {
+      unloading = true;
+    };
     const leave = () => {
-      if (!inside || submittedRef.current) return;
+      if (unloading || !inside || submittedRef.current) return;
       inside = false;
       recordLeave(attemptId).then((n) => {
         if (typeof n === "number") setLeaveCount(n);
@@ -104,10 +110,14 @@ export function AttemptForm(props: Props) {
       if (document.visibilityState === "visible") inside = true;
     };
     const onVisibility = () => (document.visibilityState === "hidden" ? leave() : back());
+    window.addEventListener("beforeunload", markUnloading);
+    window.addEventListener("pagehide", markUnloading);
     window.addEventListener("blur", leave);
     window.addEventListener("focus", back);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      window.removeEventListener("beforeunload", markUnloading);
+      window.removeEventListener("pagehide", markUnloading);
       window.removeEventListener("blur", leave);
       window.removeEventListener("focus", back);
       document.removeEventListener("visibilitychange", onVisibility);

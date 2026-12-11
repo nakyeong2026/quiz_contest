@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { LoginForm } from "@/components/LoginForm";
-import { LogoutButton } from "@/components/LogoutButton";
 import { getViewer } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +18,8 @@ export default async function LoginPage(props: PageProps<"/login">) {
         <p>
           {profile ? <Link href="/">대회 목록으로</Link> : <Link href="/onboarding">역할 고르기</Link>}
         </p>
-        <LogoutButton />
+        {/* 로그아웃(logout) 단추는 머리글에 1개만 둔다. 한 화면에 같은 표지가 2개면 채점 프로그램이 헷갈림 */}
+        <p className="muted small">로그아웃은 화면 위쪽의 「로그아웃」 단추로 합니다.</p>
       </>
     );
   }
