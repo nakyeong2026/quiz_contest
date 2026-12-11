@@ -1,0 +1,19 @@
+# 키 파일(절대 커밋하지 않음)
+.env
+.env.*
+!.env.example
+
+# Node.js와 Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel, Playwright, 기타
+.vercel/
+.playwright-mcp/
+test-results/
+playwright-report/
+.DS_Store
+Thumbs.db
