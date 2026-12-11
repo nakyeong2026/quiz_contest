@@ -1,0 +1,37 @@
+# 사례: leave-count-on-reload
+# 기록 시각(KST): 2026-12-12 01:32:42
+$ git log -1 --oneline
+6dbc542 채점용 계정 5개 프로필 SQL과 확인 기록(비밀번호 없음)
+$ grep -n -A22 '화면 이탈 감지' src/components/AttemptForm.tsx
+93:  // 화면 이탈 감지: 「화면 안 → 밖」으로 바뀔 때 한 번만 기록
+94-  useEffect(() => {
+95-    let inside = document.visibilityState === "visible";
+96-    const leave = () => {
+97-      if (!inside || submittedRef.current) return;
+98-      inside = false;
+99-      recordLeave(attemptId).then((n) => {
+100-        if (typeof n === "number") setLeaveCount(n);
+101-      });
+102-    };
+103-    const back = () => {
+104-      if (document.visibilityState === "visible") inside = true;
+105-    };
+106-    const onVisibility = () => (document.visibilityState === "hidden" ? leave() : back());
+107-    window.addEventListener("blur", leave);
+108-    window.addEventListener("focus", back);
+109-    document.addEventListener("visibilitychange", onVisibility);
+110-    return () => {
+111-      window.removeEventListener("blur", leave);
+112-      window.removeEventListener("focus", back);
+113-      document.removeEventListener("visibilitychange", onVisibility);
+114-    };
+115-  }, [attemptId]);
+$ grep -n -c 'beforeunload\|pagehide' src/components/AttemptForm.tsx
+0
+
+# 브라우저에서 본 것(앱 안 브라우저, 응시자1, 시험 대회 A, 같은 커밋 6dbc542의 dev 서버):
+#   01:31 KST 응시 화면을 새로 고침(navigate) → 새 화면은 「화면을 벗어난 횟수 0회」
+#   blur 신호 1번 → 「2회」, 돌아오지 않고 blur 한 번 더 → 「2회」, focus 뒤 blur → 「3회」
+#   DB(MCP 조회) qz_attempts.leave_count = 3. blur로 센 것은 2번이므로 1번은 새로 고침(페이지를 떠남)으로 셈
+#   원인: 페이지를 떠날 때 브라우저가 visibilitychange(hidden)를 보내고, 위 코드는 이를 화면 이탈로 기록함
+#   공고 2.2절 8번의 화면 이탈은 「다른 탭이나 창으로 옮김」이므로 새로 고침은 세지 않아야 함

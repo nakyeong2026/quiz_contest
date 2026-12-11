@@ -1,0 +1,15 @@
+# 사례: login-logout-duplicate
+# 기록 시각(KST): 2026-12-12 01:32:42
+$ git log -1 --oneline
+6dbc542 채점용 계정 5개 프로필 SQL과 확인 기록(비밀번호 없음)
+$ grep -n 'LogoutButton' src/app/layout.tsx src/app/login/page.tsx
+src/app/layout.tsx:5:import { LogoutButton } from "@/components/LogoutButton";
+src/app/layout.tsx:30:                <LogoutButton />
+src/app/login/page.tsx:3:import { LogoutButton } from "@/components/LogoutButton";
+src/app/login/page.tsx:22:        <LogoutButton />
+$ grep -n 'data-testid' src/components/LogoutButton.tsx
+7:      <button data-testid="logout" type="submit">
+
+# 브라우저에서 본 것(앱 안 브라우저, 응시자1로 로그인, 01:30:39 KST, 같은 커밋 6dbc542의 dev 서버):
+#   fetch('/login') 결과에서 document.querySelectorAll('[data-testid=logout]').length = 2
+#   머리글(layout.tsx)과 본문(login/page.tsx)이 LogoutButton을 하나씩 그림 → 한 화면에 logout 표지 2개
