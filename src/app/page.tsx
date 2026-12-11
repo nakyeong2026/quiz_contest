@@ -23,7 +23,7 @@ export default async function Home() {
       {!user && <LoginForm />}
 
       <h1>대회 목록</h1>
-      {user && (
+      {profile?.role === "setter" && (
         <p>
           <Link href="/contests/new" data-testid="contest-new">
             대회 열기
