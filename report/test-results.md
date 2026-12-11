@@ -56,3 +56,9 @@
 - 표지 점검(공고 2.6.11항 코드, 대회 화면): ① logout, question-body, question-choice-1~4, question-correct, question-save, source-text, source-save, ai-draft, question-criterion, question-evidence, question-evidence-source, question-approve, result, leaderboard-link, build-sha, submitter ② question-unapprove(공고 2.6.5항 「승인 취소 단추를 두면 다른 표지를 붙임」에 따른 이름)
 - 첫 화면: contest-new, contest-link, 상태 「시작 전」. 순위표·응시 목록 화면 열림(아직 응시 없음)
 - 시험 방식에서 생긴 일(앱 결함 아님): 첫 스크립트가 저장 직후 아직 잠긴(`disabled`) 저장 단추를 눌러 문항 1개가 저장되지 않음. 스크립트가 단추가 풀릴 때까지 기다리게 고쳐 다시 넣음
+- 대회 시작 뒤(00:53:31 KST, 상태 「진행 중」, 안내 띠 보임) 같은 화면에서 누름
+  - 문항 저장, 승인, 승인 취소, 지우기, 대회 시각 고치기 → 모두 「막힘: 대회가 시작되어 문항, 정답, 시각을 바꿀 수 없습니다」
+  - AI 초안 → 「실패: 대회가 시작되어 문항을 추가할 수 없습니다. AI 초안을 만들지 않았습니다.」, DB `qz_ai_calls`는 1행 그대로(모델을 부르지 않음)
+  - 자료 저장 → 「자료를 저장했습니다」(공고 금지 목록에 없어 허용, PRD F-26)
+  - DB: 문항 12개, 승인 6개, 시작 시각 00:53 그대로
+- 아직: 응시자 화면(응시 시작, 응시, 제출, 지각, 내 답안, 순위표, 이탈 횟수)은 응시자 계정이 생긴 뒤 확인
