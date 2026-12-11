@@ -35,3 +35,24 @@
 - 아직: 배포 주소(Vercel)에서 같은 확인. 배포 뒤 Site URL과 Redirect URLs, 깃허브 Homepage URL에 배포 주소를 더해야 함
 - 참고: Supabase 대시보드에 「12월 15일 23:15 ~ 16일 00:15 점검 예정」 띠가 보임(마감 뒤, 채점 기간과 겹칠 수 있음)
 - Supabase Auth 가입 설정(사용자 캡처로 확인, 2026-12-11 23:58 KST 무렵): Allow new users to sign up 켜짐, Allow manual linking 꺼짐, Allow anonymous sign-ins 꺼짐, Confirm email 켜짐. 설계 6장과 같음
+
+## 7~10단계 출제자 화면 로컬 확인 (2026-12-12 토 00:41~00:53 KST, 커밋 `a68adbe`, http://localhost:3000)
+- 방법: 사용자가 앱 안 브라우저에서 깃허브로 로그인(퀴즈마스터, 출제자) → Claude가 그 창에서 단추를 누르고 `data-testid`로 결과 글을 읽음. DB 확인은 MCP(조회만)
+- 대회 열기(`contest-new` → `/contests/new`)
+  - 시작 00:36(지난 시각) → `result` 「막힘: 시작 시각은 지금 이후여야 합니다」
+  - 00:53~00:58(5분) → 「막힘: 대회 길이는 6분 이상 24시간 이하여야 합니다」
+  - 00:53~01:53 → 저장되어 대회 화면으로 이동. 화면 「2026-12-12 00:53 (한국 시각)」, DB `starts_at` = `2026-12-11 15:53:00+00`(= 00:53 KST)
+- 자료 저장(`source-text`, `source-save`) → 「자료를 저장했습니다」
+- 승인 규칙(공고 2.5절 3번), 규칙마다 하나씩 어긋난 초안의 `question-approve`를 누름
+  - 최상급 + 판단 기준 없음 → 「막힘: 최상급 표현(…)이 있어 판단 기준이 필요합니다」
+  - 근거가 자료와 다름(1444년) → 「막힘: 근거 문장이 대회 자료에 그대로 들어 있지 않습니다」
+  - 출처 없음 → 「막힘: 근거의 출처를 넣어 주세요」
+  - 선택지 「네 번째」와 「네 번째 」 → 「막힘: 선택지 4개가 서로 달라야 합니다」
+- 규칙을 지킨 문항 5개 저장 → 본문이 보이는 카드의 `question-approve`로 승인 5개 성공. 자료의 여러 칸 공백(「가로질러   흐르는」)과 한 칸짜리 근거 문장이 같다고 판정됨
+- 승인한 카드: `question-approve` 0개, `question-unapprove` 5개. 화면의 `result` 1개
+- 승인한 문항 고치기(`?edit=`) → 「문항을 고쳤습니다. 고친 문항은 다시 초안이…」, 승인 5 → 4
+- 자료에서 경복궁 줄을 빼고 저장 → 「근거 문장이 새 자료에 없는 승인 문항 1개는 다시 초안이 되었습니다」
+- AI 초안(`ai-draft`) 1회: 35초, 「AI 초안 3개를 만들었습니다…」. 근거 문장은 자료에서 그대로 복사, 출처는 자료 안의 「시험용 자료(직접 씀)」. DB `qz_ai_calls` 1행 ok=true, `origin='ai'` 3개. AI 초안 1개를 승인해 승인 6개
+- 표지 점검(공고 2.6.11항 코드, 대회 화면): ① logout, question-body, question-choice-1~4, question-correct, question-save, source-text, source-save, ai-draft, question-criterion, question-evidence, question-evidence-source, question-approve, result, leaderboard-link, build-sha, submitter ② question-unapprove(공고 2.6.5항 「승인 취소 단추를 두면 다른 표지를 붙임」에 따른 이름)
+- 첫 화면: contest-new, contest-link, 상태 「시작 전」. 순위표·응시 목록 화면 열림(아직 응시 없음)
+- 시험 방식에서 생긴 일(앱 결함 아님): 첫 스크립트가 저장 직후 아직 잠긴(`disabled`) 저장 단추를 눌러 문항 1개가 저장되지 않음. 스크립트가 단추가 풀릴 때까지 기다리게 고쳐 다시 넣음
