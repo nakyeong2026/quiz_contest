@@ -1,0 +1,102 @@
+# Supabase MCP execute_sql 출력 원문(2026-12-11 22:43 KST 무렵)
+# 실행한 파일: tests/db/policy_tests.sql (git log -1 --oneline: 6c5c9b4 DB 정책 시험 SQL: 역할을 흉내 내어 금지 요청 보내고 끝에 모두 되돌림(R·H·K 항목))
+# DB: supabase/migrations/20261211223000_qz_init.sql (커밋 d91824a) 적용 판
+# 끝의 RAISE로 트랜잭션 전체가 되돌려지므로 도구 결과는 「오류」로 표시된다.
+# 줄바꿈(\n)만 실제 줄바꿈으로 바꾸어 옮김. R-14b 줄의 「실제=」 값은 시험 도우미가 90자에서 자른 것.
+
+Failed to run sql query: ERROR:  P0001: 시험 결과(되돌림): PASS 93, FAIL 0
+PASS H-01a 로그인 안 함이 문항(정답) 읽기 [anon] 기대=denied 실제=denied 42501 permission denied for table qz_questions
+PASS H-01b 응시자가 문항(정답) 읽기 [player] 기대=eq:0 실제=ok 0
+PASS H-02 응시자가 대회 자료 읽기 [player] 기대=eq:0 실제=ok 0
+PASS K-1 로그인 안 함도 대회 목록 읽기 [anon] 기대=eq:5 실제=ok 5
+PASS H-07c 응시자가 남의 프로필 읽기 [player] 기대=eq:1 실제=ok 1
+PASS H-09a 로그인 안 함이 대회 개최 [anon] 기대=denied 실제=denied 42501 permission denied for function qz_create_contest
+PASS H-09b 로그인 안 함이 응시 시작 [anon] 기대=denied 실제=denied 42501 permission denied for function qz_start_attempt
+PASS H-09c 프로필 없는 사용자가 대회 개최 [noprofile] 기대=blocked 실제=blocked P0001 막힘: 먼저 역할을 골라 주세요
+PASS H-06a 응시자가 자기 역할을 출제자로 update [player] 기대=denied 실제=denied 42501 permission denied for table qz_profiles
+PASS H-06b 응시자가 역할 고르기 두 번 [player] 기대=blocked 실제=blocked P0001 막힘: 역할은 이미 정했으며 바꿀 수 없습니다
+PASS H-06c 프로필 표에 직접 insert [noprofile] 기대=denied 실제=denied 42501 permission denied for table qz_profiles
+PASS K-2 프로필 없는 사용자가 역할 고르기 [noprofile] 기대=ok 실제=ok
+PASS R-01 시작 시각을 과거로 [setter] 기대=blocked 실제=blocked P0001 막힘: 시작 시각은 지금 이후여야 합니다
+PASS R-02a 대회 길이 5분 [setter] 기대=blocked 실제=blocked P0001 막힘: 대회 길이는 6분 이상 24시간 이하여야 합니다
+PASS R-02b 대회 길이 25시간 [setter] 기대=blocked 실제=blocked P0001 막힘: 대회 길이는 6분 이상 24시간 이하여야 합니다
+PASS R-02c 대회 길이 6분 [setter] 기대=eq:true 실제=ok true
+PASS R-02d 대회 길이 24시간 [setter] 기대=eq:true 실제=ok true
+PASS R-04a 응시자가 대회 개최 [player] 기대=blocked 실제=blocked P0001 막힘: 출제자만 대회를 열 수 있습니다
+PASS K-3 출제자가 대회 개최 [setter] 기대=eq:true 실제=ok true
+PASS R-04b 응시자가 문항 저장 [player] 기대=blocked 실제=blocked P0001 막힘: 자기가 만든 대회만 바꿀 수 있습니다
+PASS R-05a 출제자B가 출제자A 대회에 문항 저장 [setter] 기대=blocked 실제=blocked P0001 막힘: 자기가 만든 대회만 바꿀 수 있습니다
+PASS R-05b 출제자B가 출제자A 대회 자료 저장 [setter] 기대=blocked 실제=blocked P0001 막힘: 자기가 만든 대회만 바꿀 수 있습니다
+PASS K-4 출제자A 자료 저장 [setter] 기대=eq:0 실제=ok 0
+PASS K-5 출제자A 문항 저장 [setter] 기대=eq:true 실제=ok true
+PASS R-05c 출제자B가 출제자A 문항 승인 [setter] 기대=blocked 실제=blocked P0001 막힘: 자기가 만든 대회만 바꿀 수 있습니다
+PASS R-05d 출제자B가 문항 번호로 남의 문항 수정(IDOR) [setter] 기대=blocked 실제=blocked P0001 막힘: 자기가 만든 대회만 바꿀 수 있습니다
+PASS K-6 출제자A 문항 승인 [setter] 기대=ok 실제=ok
+PASS R-06a 최상급 표현을 기준 없이 승인 [setter] 기대=blocked 실제=blocked P0001 막힘: 최상급 표현(가장, 최초, 최고, 제일, 최대, 최소)이 있어 판단 기준이 필요합니다
+PASS R-06b 기준을 넣어 고침 [setter] 기대=eq:true 실제=ok true
+PASS R-06c 기준을 넣은 뒤 승인 [setter] 기대=ok 실제=ok
+PASS R-07 자료에 없는 근거로 승인 [setter] 기대=blocked 실제=blocked P0001 막힘: 근거 문장이 대회 자료에 그대로 들어 있지 않습니다
+PASS R-08 근거 출처 비우고 승인 [setter] 기대=blocked 실제=blocked P0001 막힘: 근거의 출처를 넣어 주세요
+PASS R-09 같은 선택지 2개로 승인 [setter] 기대=blocked 실제=blocked P0001 막힘: 선택지 4개가 서로 달라야 합니다
+PASS F-24 줄바꿈·여러 칸 공백이 다른 근거 승인 [setter] 기대=ok 실제=ok
+PASS H-01c 응시자가 시작 전 대회 문항 읽기 [player] 기대=eq:0 실제=ok 0
+PASS F-25a 승인 문항 고치기 [setter] 기대=eq:true 실제=ok true
+PASS F-25a 고친 뒤 승인 풀림 [postgres] 고친 문항 approved=false
+PASS F-25b 다시 승인 [setter] 기대=ok 실제=ok
+PASS F-25c 근거 문장을 지운 자료 저장(풀린 문항 수) [setter] 기대=eq:2 실제=ok 2
+PASS H-14a 응시자가 AI 초안 호출 [player] 기대=blocked 실제=blocked P0001 막힘: 자기가 만든 대회만 바꿀 수 있습니다
+PASS H-14b 출제자B가 남의 대회로 AI 초안 [setter] 기대=blocked 실제=blocked P0001 막힘: 자기가 만든 대회만 바꿀 수 있습니다
+PASS F-22 출제자A AI 초안 허락 [setter] 기대=eq:true 실제=ok true
+PASS F-26a 시작 뒤 AI 초안 [setter] 기대=blocked 실제=blocked P0001 막힘: 대회가 시작되어 문항, 정답, 시각을 바꿀 수 없습니다
+PASS H-14c 누구나 AI 기록 표 읽기 [setter] 기대=denied 실제=denied 42501 permission denied for table qz_ai_calls
+PASS R-12a 시작 뒤 문항 추가 [setter] 기대=blocked 실제=blocked P0001 막힘: 대회가 시작되어 문항, 정답, 시각을 바꿀 수 없습니다
+PASS R-12b 시작 뒤 문항·정답 수정 [setter] 기대=blocked 실제=blocked P0001 막힘: 대회가 시작되어 문항, 정답, 시각을 바꿀 수 없습니다
+PASS R-12c 시작 뒤 문항 삭제 [setter] 기대=blocked 실제=blocked P0001 막힘: 대회가 시작되어 문항, 정답, 시각을 바꿀 수 없습니다
+PASS R-12d 시작 뒤 승인 취소 [setter] 기대=blocked 실제=blocked P0001 막힘: 대회가 시작되어 문항, 정답, 시각을 바꿀 수 없습니다
+PASS R-12e 시작 뒤 승인 [setter] 기대=blocked 실제=blocked P0001 막힘: 대회가 시작되어 문항, 정답, 시각을 바꿀 수 없습니다
+PASS R-12f 시작 뒤 시각 변경 [setter] 기대=blocked 실제=blocked P0001 막힘: 대회가 시작되어 문항, 정답, 시각을 바꿀 수 없습니다
+PASS R-12g 출제자가 문항 표 직접 update [setter] 기대=denied 실제=denied 42501 permission denied for table qz_questions
+PASS F-26b 시작 뒤 자료 저장은 됨 [setter] 기대=eq:0 실제=ok 0
+PASS R-20 출제자가 자기 대회 응시 [setter] 기대=blocked 실제=blocked P0001 막힘: 자기가 만든 대회에는 응시할 수 없습니다
+PASS R-11a 시작 전 대회 응시 [player] 기대=blocked 실제=blocked P0001 막힘: 아직 시작하지 않은 대회입니다
+PASS R-11b 끝난 대회 응시 [player] 기대=blocked 실제=blocked P0001 막힘: 끝난 대회입니다
+PASS R-10a 승인 문항 4개 대회 응시 [player] 기대=blocked 실제=blocked P0001 막힘: 승인한 문항이 5~20개일 때만 응시할 수 있습니다(지금 4개)
+PASS R-10b 승인 문항 21개 대회 응시 [player] 기대=blocked 실제=blocked P0001 막힘: 승인한 문항이 5~20개일 때만 응시할 수 있습니다(지금 21개)
+PASS K-7 응시자A 응시 시작 [player] 기대=eq:true 실제=ok true
+PASS R-13 같은 대회 두 번째 응시 [player] 기대=blocked 실제=blocked P0001 막힘: 이미 응시한 대회입니다. 한 대회에는 한 번만 응시할 수 있습니다
+PASS K-7b 다른 출제자(B)는 남의 대회 응시 가능 [setter] 기대=eq:true 실제=ok true
+PASS K-7c 응시자B 응시 시작 [player] 기대=eq:true 실제=ok true
+PASS K-7d 응시자C 응시 시작 [player] 기대=eq:true 실제=ok true
+PASS R-14a 응시자 A·B·C의 문항 순서가 모두 같지는 않음 [postgres] 서로 다른 순서 수=4(우연히 같을 확률 있음)
+PASS R-14b 응시 화면 순서가 저장된 순서와 같음(새로 고침해도 같음) [player] 기대=eq:a860e0a5-09ea-456f-bd4e-9d62100ec59b,07bf9580-6cff-4b1a-bd49-a50505098324,06483c4e-5520-4d81-839a-e8365f431b9e,997b783f-ae13-48f2-82c5-3d9701268647,82ec3f88-6049-47f7-8ca7-60a99d68dce8 실제=ok a860e0a5-09ea-456f-bd4e-9d62100ec59b,07bf9580-6cff-4b1a-bd49-a50505098324,06483c4e-5520-4d
+PASS H-03a 응시 화면·제출 함수 반환 열에 정답·근거 없음 [postgres] proargnames 검사
+PASS H-03b 응시 화면 선택지 글자는 4개 [player] 기대=eq:4 실제=ok 4
+PASS H-04a 남의 응시 화면 보기 [player] 기대=blocked 실제=blocked P0001 막힘: 자기 응시만 볼 수 있습니다
+PASS H-04b 남의 응시 제출 [player] 기대=blocked 실제=blocked P0001 막힘: 자기 응시만 제출할 수 있습니다
+PASS H-04c 남의 응시에 이탈 기록 [player] 기대=blocked 실제=blocked P0001 막힘: 진행 중인 자기 응시에만 기록할 수 있습니다
+PASS F-40a 자기 응시 이탈 기록 1 [player] 기대=eq:1 실제=ok 1
+PASS F-40b 자기 응시 이탈 기록 2 [player] 기대=eq:2 실제=ok 2
+PASS H-05a 응시 표 점수 직접 update [player] 기대=denied 실제=denied 42501 permission denied for table qz_attempts
+PASS H-05b 응시 표 직접 insert [player] 기대=denied 실제=denied 42501 permission denied for table qz_attempts
+PASS H-07a 남의 응시 기록 읽기 [player] 기대=eq:0 실제=ok 0
+PASS F-33 다른 대회 문항 번호로 답 제출 [player] 기대=blocked 실제=blocked P0001 막힘: 이 응시의 문항이 아닌 답이 있습니다
+PASS F-39a 답 값 5로 제출 [player] 기대=blocked 실제=blocked P0001 막힘: 답은 1~4 가운데 하나여야 합니다
+PASS K-8 응시자A 제출(모두 정답) [player] 기대=eq:5,false 실제=ok 5,false
+PASS R-19a 제출 뒤 다시 제출 [player] 기대=blocked 실제=blocked P0001 막힘: 이미 제출했습니다. 제출한 답안은 고칠 수 없습니다
+PASS R-19b 제출 뒤 이탈 기록 [player] 기대=blocked 실제=blocked P0001 막힘: 진행 중인 자기 응시에만 기록할 수 있습니다
+PASS H-08 답 표 직접 insert [player] 기대=denied 실제=denied 42501 permission denied for table qz_responses
+PASS H-07b 남의 답 읽기 [player] 기대=eq:0 실제=ok 0
+PASS F-53 자기 답 읽기 [player] 기대=eq:5 실제=ok 5
+PASS R-15 301초 뒤 제출(모두 정답) [player] 기대=eq:true,0 실제=ok true,0
+PASS R-23 종료 직전 시작해 종료 뒤 120초에 제출 [player] 기대=eq:false,5 실제=ok false,5
+PASS R-16 순위표에 지각·미제출 빠짐(B: A만) [anon] 기대=eq:시험응시A 실제=ok 시험응시A
+PASS R-17a 동점 순위 1,1,3 [anon] 기대=eq:1,1,3 실제=ok 1,1,3
+PASS R-17b 풀이 시간은 정수 초 [anon] 기대=eq:100,100,50 실제=ok 100,100,50
+PASS R-18a 공개 전 내 답안에 정답 없음 [player] 기대=eq:0,false 실제=ok 0,false
+PASS R-18b 공개 뒤(종료+5분) 내 답안에 정답 [player] 기대=eq:5,true 실제=ok 5,true
+PASS H-26 미제출 응시는 공개 뒤에도 정답 없음 [setter] 기대=eq:0 실제=ok 0
+PASS H-10 출제자B가 남의 대회 응시 목록 [setter] 기대=blocked 실제=blocked P0001 막힘: 자기가 만든 대회의 응시 목록만 볼 수 있습니다
+PASS F-41 출제자A 응시 목록(응시자A 이탈 2) [setter] 기대=eq:시험응시A:2,시험응시B:0,시험응시C:0,시험출제B:0 실제=ok 시험응시A:2,시험응시B:0,시험응시C:0,시험출제B:0
+PASS H-07d 응시자가 남의 대회 응시 목록 [player] 기대=blocked 실제=blocked P0001 막힘: 자기가 만든 대회의 응시 목록만 볼 수 있습니다
+
+CONTEXT:  PL/pgSQL function inline_code_block line 233 at RAISE

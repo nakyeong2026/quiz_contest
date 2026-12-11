@@ -1,0 +1,40 @@
+# Supabase MCP execute_sql 출력(2026-12-11 22:40 KST 무렵), 커밋 d91824a 마이그레이션 적용 직후
+# 질의: role_table_grants(anon/authenticated/public), pg_class.relrowsecurity, has_function_privilege(anon/authenticated), pg_policies
+fn_exec qz_ai_begin authenticated true
+fn_exec qz_ai_finish authenticated true
+fn_exec qz_approve_question authenticated true
+fn_exec qz_attempt_view authenticated true
+fn_exec qz_choose_role authenticated true
+fn_exec qz_contest_attempts authenticated true
+fn_exec qz_create_contest authenticated true
+fn_exec qz_delete_question authenticated true
+fn_exec qz_leaderboard anon true
+fn_exec qz_leaderboard authenticated true
+fn_exec qz_my_result authenticated true
+fn_exec qz_record_leave authenticated true
+fn_exec qz_save_question authenticated true
+fn_exec qz_save_source authenticated true
+fn_exec qz_start_attempt authenticated true
+fn_exec qz_submit_attempt authenticated true
+fn_exec qz_unapprove_question authenticated true
+fn_exec qz_update_contest authenticated true
+policy qz_attempts authenticated qz_attempts_select_own_or_setter SELECT
+policy qz_contest_sources authenticated qz_sources_select_setter SELECT
+policy qz_contests anon,authenticated qz_contests_select_all SELECT
+policy qz_profiles authenticated qz_profiles_select_own SELECT
+policy qz_questions authenticated qz_questions_select_setter SELECT
+policy qz_responses authenticated qz_responses_select_own SELECT
+rls qz_ai_calls true
+rls qz_attempts true
+rls qz_contest_sources true
+rls qz_contests true
+rls qz_profiles true
+rls qz_questions true
+rls qz_responses true
+table_grant qz_attempts authenticated SELECT
+table_grant qz_contest_sources authenticated SELECT
+table_grant qz_contests anon SELECT
+table_grant qz_contests authenticated SELECT
+table_grant qz_profiles authenticated SELECT
+table_grant qz_questions authenticated SELECT
+table_grant qz_responses authenticated SELECT
