@@ -34,3 +34,4 @@
 - DB 확인(MCP, 이메일은 출력 안 함): `qz_profiles` 1행 「퀴즈마스터 / setter / github」, 23:51:29 KST
 - 아직: 배포 주소(Vercel)에서 같은 확인. 배포 뒤 Site URL과 Redirect URLs, 깃허브 Homepage URL에 배포 주소를 더해야 함
 - 참고: Supabase 대시보드에 「12월 15일 23:15 ~ 16일 00:15 점검 예정」 띠가 보임(마감 뒤, 채점 기간과 겹칠 수 있음)
+- Supabase Auth 가입 설정(사용자 캡처로 확인, 2026-12-11 23:58 KST 무렵): Allow new users to sign up 켜짐, Allow manual linking 꺼짐, Allow anonymous sign-ins 꺼짐, Confirm email 켜짐. 설계 6장과 같음
