@@ -163,3 +163,13 @@
 - `ai-draft`는 누르지 않음. 출제자2·응시자2·응시자3 계정은 이번 시험에서 쓰지 않음
 - 시작한 대회의 문항·시각 바꾸기 거절은 Playwright MCP로 눌러 보지 않음(화면 안내 글만 확인)
 - 공고와 다르게 동작하는 곳은 찾지 못함
+
+## 보완 공지 6가지 마지막 대조 (2026-12-12 토 22:00~22:08 KST, 배포 `bc75abf`)
+- 공고 파일: `docs/기말 과제 공고 261204.pdf`(커밋 `5d1b9f9`)에 보완 6가지 문장(「15초」, 「50개」, 「다음」 단추, 「자료가 비는」, 「다른 초안의 본문」, `app/docs/page.tsx`)이 모두 들어 있음(PyMuPDF로 글을 뽑아 찾음). `docs/`에는 261204.pdf와 261126.md가 있고 261126.pdf는 없음(공고는 PDF나 MD 하나를 넣으라고 함)
+1. 제한 시간 뒤 다시 들어오기: 코드 확인. `qz_attempt_view`와 `qz_submit_attempt`(qz_init 마이그레이션)에 시각으로 막는 검사가 없고, 제출은 `is_late = now() > started_at + 300초`로 지각 기록. `AttemptForm`의 제출 단추는 `pending`일 때만 잠김. 앞서 실행한 시험(이 파일 「8~9단계」, 응시자2): 제한 시간 26초 뒤 다시 들어가 문항 6개·선택지 24개·제출 단추가 그대로였고 제출하면 「지각: …」
+2. 대회 목록: 코드 확인. `src/app/page.tsx`의 조회에 `limit`·`range`·상태 거르기가 없음. 배포 첫 화면(curl, 로그인 안 함) `contest-link` 3개 = DB `qz_contests` 3행(MCP, 지금은 셋 다 끝남). 「더 보기」·쪽 나누기 없음. 대회 50개로는 시험하지 않음
+3. 응시 화면: 코드(`AttemptForm.tsx` 169·173행)와 앞선 시험에서 문항 전체가 한 화면, `answer-choice`가 `attempt-question` 안, 「다음」 단추 없음
+4. 자료 칸: 승인 규칙은 공고 2.5절 3번 그대로(고칠 것 없음)
+5. 승인 단추: 코드(`src/app/contests/[id]/page.tsx` 209~212행, 322행)에서 초안 카드(`article`) 하나에 본문 글자(`<p>`)와 `question-approve` 1개. 승인한 카드에는 `question-approve` 없음. 배포 화면 캡처 `report/screens/app-03b-setter-drafts.png`에서도 같음
+6. 앱 코드의 뜻: 마감 뒤에는 `*.md`, `docs/`, `report/`, `.claude/`, `tests/`, `*.test.*` 밖을 고치지 않음. `db/schema.sql`, `package.json`, `.mcp.json` 같은 설정 파일도 앱 코드이므로 마감 뒤 고치지 않음
+- 결론: 6가지 모두 어긋나는 곳을 찾지 못함
