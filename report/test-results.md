@@ -132,3 +132,34 @@
 ## 배포 앱 정답 공개 (대회 B, 종료 17:07 → 공개 17:12 KST, 응시자3, 앱 안 브라우저)
 - 17:07:31(공개 전) `/contests/<B>/my`: `my-answers` 1, `my-score` 「2」, `my-answer-row` 5, `my-choice` 5, `correct-choice` **0**, 「맞음/틀림」 없음, 안내 「정답은 2026-12-12 17:12(한국 시각, 종료 5분 뒤)부터 보입니다」
 - 17:12:12(공개 뒤, 새로 고침): `correct-choice` **5**, 다섯 줄 모두 `my-answer-row` 안에 `my-choice`와 `correct-choice`가 함께 있음. 표시: 화성/정답 목성 틀림, 1592년/1443년 틀림, 섭씨 100도/섭씨 100도 맞음, 네 번째/세 번째 틀림, 서울/서울 맞음 → 맞음 2개 = `my-score` 2
+
+## Playwright MCP 배포 앱 시험 (2026-12-12 토 17:18~17:47 KST)
+- 도구: 이 프로젝트 `.mcp.json`의 `playwright` 서버(`@playwright/mcp@0.0.87`, 창이 보이는 크롬). 쓴 도구는 `browser_navigate`, `browser_snapshot`, `browser_evaluate`, `browser_click`, `browser_run_code_unsafe`(로그인 안 한 화면 7곳을 차례로 열어 표지 세기), `browser_take_screenshot`. 앱 안 브라우저와 curl은 쓰지 않음
+- 배포 `build-sha` = `5b01d7c`(시험 시작 때 `main`의 마지막 커밋과 같음). 모든 화면에서 같은 값
+- 표지 점검 기준: `.claude/skills/testid-check/SKILL.md`의 공고 목록 45개 + 공고가 허용한 `question-unapprove`. 아래 모든 화면에서 「목록에 없는 이름」 0개
+- 로그인: 채점용 계정 비밀번호는 클로드가 보거나 넣지 않음. Playwright 창에서 사용자가 직접 로그인했고, 클로드는 머리글 글자(「응시자1 (응시자)」, 「출제자1 (출제자)」)와 `logout` 1개로 로그인 상태를 확인함
+
+### 로그인 안 함
+- 첫 화면 `/`: `build-sha` 「5b01d7c」, `submitter` 「1952 안나경」(각 1개, 화면 맨 아래), `login-email`·`login-password`·`login-submit`·`login-github` 각 1개, `contest-link` 3개(대회 C·B·A, 시작 전 1·끝남 2 모두 보임), `logout`·`contest-new` 0개
+- `/login`: 로그인 칸 4종 각 1개 + `build-sha`·`submitter`
+- 대회 A·B·C 화면: `leaderboard-link`·`result`·`build-sha`·`submitter`, 「응시하려면 로그인하세요. 순위표는 로그인하지 않아도 볼 수 있습니다」
+- 대회 B 화면에서 `leaderboard-link`를 눌러 순위표로 이동: `leaderboard-row` 1줄, 그 안에 `rank` 1 / `name` 응시자3 / `score` 2 / `elapsed` 190. 네 표지가 줄 안에 1개씩, 줄 밖에는 0개, `rank`·`score`·`elapsed`는 숫자만(정규식 `^\d+$`). 대회 A 순위표도 `leaderboard-row` 1줄
+- 로그인이 필요한 주소 `/contests/<B>/attempts`, `/contests/<B>/my`, `/contests/new` → 모두 `/login`으로 보냄
+
+### 응시자1 (사용자가 Playwright 창에서 로그인)
+- 대회 B(끝남) 화면: `logout`·`leaderboard-link`·`start-attempt`·`result`·`build-sha`·`submitter`. 끝난 대회에도 「응시 시작」 단추가 보이지만, 눌러 보니 `result` 「막힘: 끝난 대회입니다」, `attempt-question` 0개(응시가 시작되지 않음) → 종료 뒤 응시 시작을 서버(DB 함수 `qz_start_attempt`)가 막음(시험 계획 R-11). 공고는 단추를 대회 화면에 두라고만 정하므로 단추가 보이는 것은 공고와 다르지 않다고 판단
+- 순위표: 로그인 안 했을 때와 같음(1 / 응시자3 / 2 / 190)
+- `/contests/<B>/attempts`(출제자만 보는 응시 목록): 「막힘: 자기가 만든 대회의 응시 목록만 볼 수 있습니다」, `leave-count` 0개
+- `logout` 누름 → 첫 화면, 머리글 「로그인」, `login-email` 1개
+
+### 출제자1 (사용자가 Playwright 창에서 로그인)
+- 대회 B 화면(자기 대회): 문항 넣기 칸(`source-text`, `source-save`, `ai-draft`, `question-body`, `question-choice-1~4`, `question-correct`, `question-criterion`, `question-evidence`, `question-evidence-source`, `question-save`) 각 1개, 안내 「대회가 시작되어 문항, 정답, 시작·종료 시각을 바꿀 수 없습니다…」. `ai-draft`는 누르지 않음(무료 호출 한도)
+- 카드 단위(`article`): AI 초안 카드 3장은 각각 `question-approve` 1개, 승인된 카드 5장은 `question-approve` 0개·`question-unapprove` 1개
+- 「응시 목록」 링크 → `/contests/<B>/attempts`: 표 한 줄 「응시자3 | 2026-12-12 16:37 | 제출 | 2 | 190 | 2」, `leave-count` 1개 글 「2」(16:30 기록의 응시 화면 「화면을 벗어난 횟수 2회」와 같음). 캡처 `report/screens/playwright-mcp-attempts-B.png`(머리글 「출제자1 (출제자)」, 아래 「커밋 5b01d7c」)
+- 남의 대회(출제자2의 대회 C) `/contests/<C>/attempts`: 「막힘: 자기가 만든 대회의 응시 목록만 볼 수 있습니다」, `leave-count` 0개
+
+### 하지 않은 것
+- 새 대회를 열어 문항 5개 승인 → 응시 → 제출하는 흐름은 Playwright MCP로 하지 않음(앞의 「배포 앱 전체 흐름」에서 앱 안 브라우저와 크롬으로 한 기록이 있음)
+- `ai-draft`는 누르지 않음. 출제자2·응시자2·응시자3 계정은 이번 시험에서 쓰지 않음
+- 시작한 대회의 문항·시각 바꾸기 거절은 Playwright MCP로 눌러 보지 않음(화면 안내 글만 확인)
+- 공고와 다르게 동작하는 곳은 찾지 못함
