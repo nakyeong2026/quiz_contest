@@ -89,3 +89,12 @@
   - DB: 응시자1 score 5, elapsed 70, leave 3 / 응시자2 is_late true, score 0, elapsed 325, leave 1, 응답 2행
 - 아직: 정답 공개(01:58) 뒤 `correct-choice`, 출제자 화면의 응시 목록(`leave-count`), 진짜 탭 이동(배포 뒤 사용자 크롬), 응시자3·출제자1·출제자2 비밀번호 로그인
 - 정답 공개(종료 01:53 + 5분) 뒤 01:58:16 KST, 응시자2의 내 답안: 「정답 공개 시각이 지나 정답을 함께 보입니다.」, `my-answer-row` 6개 모두 안에 `correct-choice` 있음(예: 「2. 서울을 가로질러… 내가 고른 답: 한강 (선택지 1번) 정답: 한강 (선택지 1번) · 맞음」, 고르지 않은 문항은 「고르지 않음 … 틀림」). 지각 제출도 제출한 응시라 정답이 공개됨
+
+## Vercel 배포 (2026-12-12 토 15:00~15:40 KST)
+- 사용자가 직접: Vercel 가입(깃허브, Hobby, 팀 이름 별명), Vercel 깃허브 앱은 **quiz_contest 저장소 하나만** 허용(Only select repositories), 프로젝트 `quiz-contest`, 환경 변수 3개(`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `OPENROUTER_API_KEY`, Sensitive, Production and Preview). 오픈라우터 키는 사용자가 `.env.local`에서 직접 복사(대화·캡처에 없음). Supabase 통합(Add)은 누르지 않음
+- 배포 주소: https://quiz-contest-khaki.vercel.app (Production, 32초 빌드)
+- curl 확인: 첫 화면 200, 응답 지역 `icn1`, `build-sha` = `4edf5ca`, `submitter` = `1952 안나경`, 첫 화면 표지 login-email·login-password·login-submit·login-github·contest-link·build-sha·submitter, 보안 헤더(X-Frame-Options DENY, CSP frame-ancestors 'none', nosniff, Referrer-Policy, HSTS), X-Powered-By 없음
+- `/contests/new` 로그인 안 함 → 307 `/login`, `/auth/callback?code=bad&next=//example.com` → 307 `/login?error=github`(다른 주소로 보내지 않음)
+- 배포된 JS 파일 전부에서 `sk-or-` 0건
+- 깃허브 로그인 설정: Supabase Site URL을 배포 주소로, Redirect URLs에 `https://quiz-contest-khaki.vercel.app/**` 더함(`http://localhost:3000/**`는 남김). 깃허브 OAuth 앱 Homepage URL을 배포 주소로(사용자)
+- 사용자 크롬에서 배포 주소의 `login-github` → 깃허브 → 배포 앱으로 돌아와 「퀴즈마스터 (출제자)」, 화면 아래 커밋 `4edf5ca`(공고 2.6.2항 「인증 뒤 이 앱의 배포 주소로 복귀」)
