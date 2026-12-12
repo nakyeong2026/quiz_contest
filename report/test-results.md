@@ -107,3 +107,18 @@
 - 응시자3(사용자 **크롬**, 이메일 로그인): 16:37 응시 시작 → 답 고름 → 응시 중 화면을 **2번** 벗어남(사용자 진술) → 제출. 응시 화면 「화면을 벗어난 횟수 2회」, 「답안을 냈습니다…」
 - 출제자1 `/contests/<B>/attempts`: 응시자3 / 16:37 / 제출 / 점수 2 / 190초 / `leave-count` **2** — 실제 크롬의 탭·창 이동이 이탈로 세어지고, 출제자 화면 숫자가 응시 화면과 같음
 - 로그인 확인된 채점 계정: 출제자1(크롬과 앱 안 브라우저), 응시자3(크롬). 응시자1·2는 앞서 로컬에서 확인
+
+## 보안 리뷰 반영 (2026-12-12 토 16:55~17:05 KST)
+- security-reviewer 서브에이전트 리뷰(배포 `a3742f5` 기준): 큰 허점 없음, 고칠 만한 것 4가지 + 한계·참고 몇 가지. 모두 「추정」으로 보고됨
+- 1번(승인 규칙 유니코드 우회)을 승인 검사 함수에 직접 넣어 확인 → **실제로 우회됨**. 고치기 전 증거 `report/evidence/20261212-1658-approval-unicode-bypass.txt`(커밋 `d28a0c1`)
+- 고침: `supabase/migrations/20261212170000_qz_harden_checks.sql`을 Supabase MCP `apply_migration`으로 적용
+  - `qz_private.norm`: NFKC + 폭 없는 글자(U+200B~U+200D, U+2060, U+FEFF, U+00AD) 지움 + 공백 정리
+  - 최상급 표현을 정리한 글로 검사
+  - `qz_ai_begin`: 세기 전에 `pg_advisory_xact_lock`(동시 요청이 한도를 넘는 것 막기. 동시 요청으로 넘는지는 실험하지 않았고 예방으로 넣음)
+  - `qz_save_question`: 대회당 문항 50개까지. `qz_choose_role`: 표시 이름에 `@` 거절
+- 고친 뒤 같은 SQL: A·B·C 「최상급 표현… 판단 기준이 필요합니다」, D·E 「선택지 4개가 서로 달라야 합니다」, 정상 문항 F 통과. 실행 권한: `qz_save_question`·`qz_choose_role`·`qz_ai_begin`은 `authenticated`만, `qz_private.norm`·`approval_problem`은 anon·authenticated·public 모두 없음
+- 받아들이지 않은 것과 까닭
+  - 4번(시작 뒤 자료 저장): 공고 2.2절이 시작 뒤 막으라는 것은 문항·정답·시각이고 자료는 아님. 시작 뒤 문항은 바뀌지 않으므로 그대로 둠
+  - 2번(계정 여러 개로 공개 전 정오 알아내기): 공고 2.3절이 제출 즉시 점수를 보이라고 하므로 공고를 지키며 완전히 막을 수 없음. 이메일 확인을 켜 두어 계정 만들기를 어렵게 함. 보고서에 한계로 적음
+  - 7번(로그인이 Vercel IP로 나감), 참고 항목(이탈 기록은 브라우저가 보고, setter_id 공개, DB 오류 원문 120자): 낮음. 보고서에 한계로 적음
+  - 넓은 와일드카드 Redirect URL: 넣은 것은 `https://quiz-contest-khaki.vercel.app/**`와 `http://localhost:3000/**`뿐(사용자가 대시보드에서 넣음). `*.vercel.app` 없음
