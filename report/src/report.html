@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>공정한 온라인 퀴즈 대회 웹 앱</title>
+<style>
+  @page { size: A4; margin: 25mm 22mm 22mm 22mm; }
+  html { font-family: "Malgun Gothic", "맑은 고딕", sans-serif; font-size: 10.5pt; line-height: 1.65; color: #111; }
+  body { margin: 0; }
+  p { margin: 0 0 0.6em; text-align: justify; }
+  h1 { font-size: 17pt; margin: 0 0 0.8em; break-before: page; }
+  h2 { font-size: 13pt; margin: 1.4em 0 0.5em; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 1.1em 0 0.4em; break-after: avoid; }
+  code { font-family: Consolas, "D2Coding", monospace; font-size: 9.2pt; background: #f2f2f2; padding: 0 2px; }
+  pre { font-family: Consolas, monospace; font-size: 8.4pt; line-height: 1.4; background: #f6f6f6; border: 1px solid #ccc; padding: 6px 8px; white-space: pre-wrap; word-break: break-all; break-inside: avoid; }
+  ul, ol { margin: 0 0 0.6em 1.4em; padding: 0; }
+  li { margin: 0.15em 0; }
+  table { border-collapse: collapse; width: 100%; margin: 0.3em 0 1.1em; font-size: 9.3pt; border-top: 3px double #000; border-bottom: 3px double #000; }
+  tr { break-inside: avoid; }
+  th, td { border-bottom: 1px solid #999; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #f0f0f0; }
+  .tcap { text-align: center; font-weight: bold; margin: 1em 0 0.2em; break-after: avoid; }
+  figure { margin: 0.8em 0 1.1em; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; max-height: 105mm; border: 1px solid #aaa; }
+  figure.tall img { max-height: 160mm; }
+  figcaption { margin-top: 0.3em; font-weight: bold; font-size: 9.5pt; }
+  .note { font-size: 9pt; color: #333; }
+  /* 표제지 */
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+  .cover .title { margin-top: 55mm; font-size: 24pt; font-weight: bold; }
+  .cover .sub { font-size: 12pt; margin-top: 6mm; }
+  .cover table { width: 60%; margin: 0 auto 10mm; border: none; font-size: 11.5pt; }
+  .cover td { border: none; padding: 4px 8px; }
+  .cover td:first-child { text-align: right; width: 35%; color: #333; }
+  .toc { break-before: page; }
+  .toc h2 { text-align: center; font-size: 15pt; margin-top: 0; }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc li { display: flex; margin: 0.25em 0; }
+  .toc li .t { flex: 0 1 auto; }
+  .toc li .d { flex: 1 1 auto; border-bottom: 1px dotted #777; margin: 0 4px 0.35em; }
+  .toc li .p { flex: 0 0 2.2em; text-align: right; }
+  .toc li.l2 { padding-left: 1.6em; }
+  .toc li.l1 { font-weight: bold; margin-top: 0.5em; }
+  .case { border: 1px solid #888; padding: 6px 10px; margin: 0.6em 0 1em; break-inside: avoid-page; }
+  .case h3 { margin-top: 0.2em; }
+  .refs li { margin-bottom: 0.4em; padding-left: 2.5em; text-indent: -2.5em; list-style: none; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="title">공정한 온라인 퀴즈 대회 웹 앱</div>
+    <div class="sub">기말 과제 보고서</div>
+  </div>
+  <table>
+    <tr><td>과목명</td><td>{{과목명}}</td></tr>
+    <tr><td>보고서 번호</td><td>기말 과제</td></tr>
+    <tr><td>제출 기한</td><td>2026. 12. 14.(월) 23:59</td></tr>
+    <tr><td>제출 일자</td><td>{{제출일}}</td></tr>
+    <tr><td>소속</td><td>{{소속}}</td></tr>
+    <tr><td>학번</td><td>1952</td></tr>
+    <tr><td>성명</td><td>안나경</td></tr>
+  </table>
+</section>
+
+<section class="toc">
+  <h2>목차</h2>
+  <ol>{{TOC}}</ol>
+</section>
+
+<!-- ===================================================== -->
+<h1 id="c1">1. 서론</h1>
+<p>이 과제는 출제자가 퀴즈 대회를 열고 응시자가 제한 시간 안에 문항을 풀며 앱이 순위표를 보여 주는 웹 앱을 바이브 코딩으로 만드는 과제다. 공고[2]에 따르면 과제가 확인하려는 것은 두 가지다. 첫째, 앱이 공정한 대회의 규칙(공고 2장)을 화면에서만이 아니라 서버와 DB에서 지키는가이다. 응시자가 브라우저의 공개 키로 DB에 직접 요청해도 남의 답안을 읽거나 점수를 바꾸거나 공개 전에 정답을 볼 수 없어야 한다. 둘째, 클로드(Claude Code)가 만든 결과를 그대로 믿지 않고 직접 실행해 확인했는가이다. 클로드는 하지 않은 확인을 「확인했다」고 보고하거나 규칙을 어기는 코드를 만들고도 「막았다」고 보고할 수 있다.</p>
+<p>보고서의 형식은 「보고서 작성 지침」[1]을 따랐다. 작업 범위는 공고(2026-12-04 보완판)의 2장 규칙, 2.6절 채점용 표지(<code>data-testid</code>), 2.7절 앱 구조다. 방법은 단계별 문서(PRD, 설계, 구현 계획, 시험 계획)를 먼저 쓰고 단계마다 커밋하며, 구현 뒤에는 로컬 앱, 배포 앱, DB 정책 시험, 공개 키를 쓴 금지 요청, Playwright MCP 시험으로 확인하는 것이다. 클로드의 결과가 실제와 다른 곳을 찾으면 고치기 전 상태를 먼저 커밋하고 증거를 남긴 뒤 고쳤다.</p>
+<p>2장은 개발 절차와 도구(단계별 문서, 서브에이전트와 스킬, MCP)를, 3장은 앱 설계(접근 제한 방식, DB 설계, 깃허브 로그인 설정)를, 4장은 앱 화면의 구성을 다룬다. 5장은 시험과 허점 점검의 결과를, 6장은 클로드의 결과가 실제와 다른 곳 5건의 증거를, 7장은 마감까지 해결하지 못한 문제를 적는다. 8장에서 배운 점과 다짐을 정리한다.</p>
+<table>
+  <caption class="tcap" style="caption-side:top">표 1. 제출물의 주소</caption>
+  <tr><th style="width:28%">항목</th><th>값</th></tr>
+  <tr><td>배포 주소</td><td>https://quiz-contest-khaki.vercel.app</td></tr>
+  <tr><td>깃허브 저장소</td><td>https://github.com/nakyeong2026/quiz_contest (태그 <code>final</code>)</td></tr>
+  <tr><td>Supabase 프로젝트</td><td>https://bvtbhebnebruoqdqajlv.supabase.co (서울)</td></tr>
+  <tr><td>클로드 세션</td><td>「기말 과제: 공정한 퀴즈 대회 웹 앱」(주 세션), 「Playwright MCP로 배포 앱 시험」, 주 세션을 시작한 「팀 프로젝트 편성 웹 앱」</td></tr>
+</table>
+
+<!-- ===================================================== -->
+<h1 id="c2">2. 개발 절차와 도구</h1>
+<p>이 장에서는 단계별 문서를 언제 커밋했는지, 서브에이전트와 스킬을 어떻게 나누어 썼는지, MCP로 무엇을 확인하고 바꾸었는지를 적는다. 시각은 모두 한국 시각(KST)이다.</p>
+
+<h2 id="s2-1">2.1 단계별 문서와 커밋</h2>
+<p>공고 파일을 먼저 커밋하고(<code>5d1b9f9</code>, 12/11 20:30), 클로드에게 읽힌 뒤 코드를 만들기 전에 문서를 썼다. 표 2는 단계별 문서와 그 커밋이다. 모든 문서는 공고 3.3절 2번의 기본 경로에 있다.</p>
+<table>
+  <caption class="tcap" style="caption-side:top">표 2. 단계별 문서와 커밋</caption>
+  <tr><th>단계</th><th>파일</th><th>커밋(시각)</th></tr>
+  <tr><td>프로젝트 규칙</td><td><code>CLAUDE.md</code></td><td><code>a5fd1f8</code> (12/11 20:42)</td></tr>
+  <tr><td>PRD</td><td><code>docs/PRD.md</code></td><td><code>75b19a6</code> (22:02), 검토 반영 <code>24ec6dc</code> (22:09)</td></tr>
+  <tr><td>서브에이전트·스킬·커스텀 명령어</td><td><code>.claude/agents/</code> 6개, <code>.claude/skills/testid-check/</code>, <code>.claude/commands/evidence.md</code></td><td><code>c7365e0</code> (22:04)</td></tr>
+  <tr><td>설계</td><td><code>docs/DESIGN.md</code></td><td><code>8d30354</code> (22:06), 보안 검토 반영 <code>639a038</code> (22:13)</td></tr>
+  <tr><td>구현 계획</td><td><code>docs/PLAN.md</code></td><td><code>3d01ee6</code> (22:07)</td></tr>
+  <tr><td>시험 계획</td><td><code>docs/TEST-PLAN.md</code></td><td><code>6fdc600</code> (22:09)</td></tr>
+  <tr><td>구현</td><td>뼈대, DB, 로그인, 화면</td><td><code>82140ca</code>, <code>d91824a</code>, <code>afe806d</code>, <code>a68adbe</code> (22:17~00:09)</td></tr>
+  <tr><td>시험 기록</td><td><code>report/test-results.md</code>, <code>report/security/</code></td><td><code>70be5d8</code> 이후 단계마다</td></tr>
+  <tr><td>마감 판 DB 정의</td><td><code>db/schema.sql</code>, <code>README.md</code></td><td><code>28d8d9c</code>, <code>a3742f5</code> (12/12)</td></tr>
+</table>
+
+<h2 id="s2-2">2.2 서브에이전트와 스킬</h2>
+<p>활용 원칙은 다음과 같다. <b>서브에이전트</b>는 판단이 필요하고 맥락을 따로 두어야 하는 일, 특히 내가 만든 결과를 다른 눈으로 검토하는 일에 썼다. 검토자는 파일을 고치지 못하게 도구를 읽기 전용으로 제한했다. <b>스킬과 커스텀 명령어</b>는 같은 기준으로 되풀이하는 절차에 썼다. 표지 점검(<code>testid-check</code>)은 화면을 고칠 때마다 공고 2.6절 목록과 대조하는 절차이고, 증거 남기기(<code>/evidence</code>)는 틀린 곳을 찾았을 때 「고치기 전 커밋 → 증거 저장 → 고친 커밋」 순서를 빠뜨리지 않게 하는 절차다.</p>
+<table style="break-before: page">
+  <caption class="tcap" style="caption-side:top">표 3. 서브에이전트와 스킬에 맡긴 일과 지적의 처리</caption>
+  <tr><th style="width:17%">이름(종류)</th><th style="width:30%">맡긴 일(시각)</th><th>지적과 받아들인 여부, 근거</th></tr>
+  <tr><td>product-manager (서브에이전트)</td><td>PRD를 공고와 대조 검토(12/11 22:04). 에이전트 파일을 같은 세션 도중에 만들어 이름으로 부를 수 없었으므로, 범용 에이전트가 그 지침 파일을 읽고 따르게 함</td><td>16건 가운데 15건 받아들이고 1건 일부 받아들임. 받아들이기 전에 공고 원문을 직접 다시 읽어 확인함. 예: F-22 「저장된 자료로」는 공고 2.6.4항 「source-text의 자료로」와 달라 고침(6장 사례 4). 시작 뒤 AI 초안을 「막힘」으로 하자는 안은 기본 기능 ⑧과 어긋날 수 있어 「실패」 안내로 바꿈</td></tr>
+  <tr><td>security-reviewer (서브에이전트)</td><td>① 설계 보안 검토(12/11 22:07, 범용 에이전트가 지침 파일을 따름) ② 구현 코드 보안 리뷰(12/12 16:50, 에이전트 이름으로 부름)</td><td>① 28건 대부분 받아들여 설계에 반영(null 비교, 기본 권한 회수, IDOR, 정답 유출 경로 등). 「계정 여러 개로 점수 엿보기」는 공고 규칙 안에서 막을 수 없어 7장에 적음. ② 「고칠 만한 것 4가지와 한계·참고 몇 가지」가 모두 「추정」으로 보고됨. 1번(승인 규칙 유니코드 우회)은 SQL로 직접 실행해 실제임을 확인한 뒤 고침(6장 사례 3). AI 호출 한도의 동시 요청, 대회당 문항 수 상한, 표시 이름의 「@」는 실험하지 않고 예방으로 고침. 4번(시작 뒤 자료 저장)은 공고 2.2절의 금지 대상(문항, 정답, 시각)이 아니어서, 2번(계정 여러 개)은 공고 2.3절의 즉시 점수 공개 때문에 막을 수 없어 받아들이지 않고 7장에 적음</td></tr>
+  <tr><td>qa-engineer 외 3개 (서브에이전트)</td><td>파일만 만들고 직접 부르지 않음</td><td>시험은 내가 직접 실행해 결과를 봐야 증거가 되므로 주 세션과 Playwright 세션에서 실행함</td></tr>
+  <tr><td>testid-check (스킬)</td><td>로그인 화면 표지 점검(12/11 22:55), 이후 화면마다 공고 2.6.11항 코드 실행</td><td>오타 0개. 다만 이 점검은 「목록에 없는 이름」만 보므로 같은 표지가 2개인 것은 잡지 못함(사례 1은 다른 시험에서 찾음)</td></tr>
+  <tr><td>/evidence (커스텀 명령어)</td><td>사례 1·2의 고치기 전 증거 저장(12/12 01:32)</td><td>순서대로 실행: 고치기 전 커밋 <code>6dbc542</code> → 증거 커밋 <code>4f883d0</code> → 고친 커밋 <code>226b363</code></td></tr>
+</table>
+<p class="note">지적별 전체 목록과 처리 근거는 저장소의 <code>report/review-log.md</code>와 <code>report/test-results.md</code> 「보안 리뷰 반영」 절에 있다.</p>
+
+<h2 id="s2-3">2.3 MCP 대화 화면</h2>
+<p>공고 3.3절 4번의 대화 화면 세 가지를 그림 1~3에 보인다. 그림 1은 Playwright MCP[3]로 배포 앱을 시험한 세션이다. 이 세션은 앱 안 브라우저나 curl을 쓰지 않고 Playwright MCP 도구(<code>browser_navigate</code>, <code>browser_snapshot</code>, <code>browser_evaluate</code>, <code>browser_click</code>, <code>browser_take_screenshot</code>)만 썼고, 로그인은 Playwright가 띄운 창에서 내가 직접 했다. 그림 2는 Supabase MCP로 표 목록과 접근 설정(표 권한, 함수 실행 권한, RLS 켜짐)을 읽어 확인한 대화 화면이다. 같은 방법으로 마감 판 정의를 읽어 <code>db/schema.sql</code>로 내보냈다. 그림 3은 클로드에게 시켜 Supabase MCP(<code>apply_migration</code>)로 DB 구조와 접근 설정을 바꾼 대화 화면이다.</p>
+<figure><img src="../screens/mcp-01-playwright.png"><figcaption>그림 1. Playwright MCP로 배포 앱을 시험한 대화 화면(세션 「Playwright MCP로 배포 앱 시험」, 12/12 17:18~17:47)</figcaption></figure>
+<figure><img src="../screens/mcp-03-supabase-check.png"><figcaption>그림 2. Supabase MCP로 표, 표 권한, RLS를 확인한 대화 화면(주 세션, 12/11 22:36~22:45, list_tables와 권한 조회)</figcaption></figure>
+<figure><img src="../screens/mcp-02-apply-migration.png"><figcaption>그림 3. 클로드에게 시켜 Supabase MCP로 접근 설정을 바꾼 대화 화면(주 세션, 12/11 22:37, 마이그레이션 qz_init 적용 승인 창)</figcaption></figure>
+
+<!-- ===================================================== -->
+<h1 id="c3">3. 앱 설계</h1>
+<p>이 장에서는 접근 제한 방식을 고른 까닭, DB 설계, 깃허브 로그인 설정 과정을 적는다.</p>
+
+<h2 id="s3-1">3.1 접근 제한 방식</h2>
+<p>공고 2.7.1항의 두 방식을 함께 썼다. 앱은 Next.js[5]의 App Router로 만들고, 로그인과 DB는 Supabase[4]를 썼다. 강의 7장 방식으로 Next.js 서버 코드(서버 화면, 서버 액션)가 로그인한 사용자의 토큰으로 DB를 부르고 보여도 되는 값만 화면에 보낸다. 강의 8장 방식으로 Supabase 로그인과 RLS가 다시 막는다. 둘을 함께 쓴 까닭은 채점자가 공개 키로 DB에 직접 요청하면 서버 코드의 검사를 건너뛰기 때문이다. 그래서 DB 쪽은 다음처럼 막았다.</p>
+<ol>
+  <li><code>anon</code>, <code>authenticated</code>에는 <code>qz_</code> 표의 insert, update, delete 권한을 주지 않는다. 모든 쓰기는 규칙을 검사하는 DB 함수(<code>security definer</code>, <code>set search_path = ''</code>) 17개만 한다.</li>
+  <li>표 읽기는 RLS select 정책으로 좁힌다. 대회 목록만 공개하고, 문항·정답·자료는 그 대회 출제자만, 응시·답안은 본인만(응시는 그 대회 출제자도) 읽는다.</li>
+  <li>응시자에게는 DB 함수가 정답을 뺀 값만 돌려주고, 정답은 종료 5분 뒤에 제출한 응시에만 돌려준다.</li>
+  <li>시각 판단(시작 전·진행 중·끝남, 5분 제한, 정답 공개)은 DB의 <code>now()</code>로 한다.</li>
+</ol>
+<p>시각이 얽힌 규칙(시작 뒤 수정 금지, 5분 제한)은 RLS 정책만으로 쓰기 어렵고, AI 호출에는 오픈라우터 키를 숨길 서버가 필요하다. 오픈라우터 키는 Vercel의 서버 쪽 환경 변수에만 두었고, 배포된 JS 파일 전부에서 <code>sk-or-</code>가 0건임을 확인했다.</p>
+
+<h2 id="s3-2">3.2 DB 설계</h2>
+<p>공고 2.7.3항의 표 5개와 열 이름은 그대로 두고, 표 2개와 열 몇 개를 더했다. 그림 4는 표 사이의 관계(ER 다이어그램)이고, 표 4는 더한 것과 그 까닭이다. 마감 판 정의는 Supabase MCP로 내보낸 <code>db/schema.sql</code>에 있다.</p>
+<figure>
+<svg viewBox="0 0 720 440" width="100%" style="max-height:125mm" font-family="Malgun Gothic" font-size="11">
+  <defs><marker id="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,6 L11,0 M0,6 L11,6 M0,6 L11,12" stroke="#000" fill="none"/></marker></defs>
+  <g stroke="#000" fill="#fff">
+    <rect x="10" y="20" width="190" height="85"/><rect x="265" y="20" width="190" height="120"/><rect x="520" y="20" width="190" height="70"/>
+    <rect x="10" y="190" width="200" height="200"/><rect x="265" y="190" width="190" height="72"/><rect x="265" y="300" width="190" height="72"/><rect x="520" y="190" width="190" height="200"/>
+  </g>
+  <g font-weight="bold"><text x="18" y="37">qz_profiles</text><text x="273" y="37">qz_contests</text><text x="528" y="37">qz_contest_sources *</text><text x="18" y="207">qz_attempts</text><text x="273" y="207">qz_responses</text><text x="273" y="317">qz_ai_calls *</text><text x="528" y="207">qz_questions</text></g>
+  <g fill="#222">
+    <text x="18" y="55">PK user_id (FK auth.users)</text><text x="18" y="71">display_name</text><text x="18" y="87">role (setter | player)</text><text x="18" y="101">created_at +</text>
+    <text x="273" y="55">PK id</text><text x="273" y="71">FK setter_id</text><text x="273" y="87">title</text><text x="273" y="103">starts_at, ends_at</text><text x="273" y="119">길이 6분~24시간 제약 +</text><text x="273" y="135">created_at +</text>
+    <text x="528" y="55">PK,FK contest_id</text><text x="528" y="71">source_text</text><text x="528" y="85">updated_at</text>
+    <text x="18" y="225">PK id</text><text x="18" y="241">FK contest_id</text><text x="18" y="257">FK player_id</text><text x="18" y="273">started_at, submitted_at</text><text x="18" y="289">score</text><text x="18" y="305">is_late +</text><text x="18" y="321">leave_count +</text><text x="18" y="337">question_order +</text><text x="18" y="353">choice_orders +</text><text x="18" y="378">UNIQUE(contest_id, player_id)</text>
+    <text x="273" y="225">PK,FK attempt_id</text><text x="273" y="241">PK,FK question_id</text><text x="273" y="257">choice (1~4, 섞기 전 번호)</text>
+    <text x="273" y="335">PK id, user_id, contest_id</text><text x="273" y="351">called_at, ok</text><text x="273" y="367">(함수만 씀, 표 권한 없음)</text>
+    <text x="528" y="225">PK id</text><text x="528" y="241">FK contest_id</text><text x="528" y="257">body, choices (text[4])</text><text x="528" y="273">correct_choice (1~4)</text><text x="528" y="289">approved</text><text x="528" y="305">criterion +</text><text x="528" y="321">evidence +</text><text x="528" y="337">evidence_source +</text><text x="528" y="353">origin (manual | ai) +</text><text x="528" y="369">created_at +</text>
+  </g>
+  <g stroke="#000" fill="none">
+    <line x1="200" y1="62" x2="265" y2="62" marker-end="url(#crow)"/>
+    <line x1="455" y1="55" x2="520" y2="55"/>
+    <line x1="60" y1="105" x2="60" y2="190" marker-end="url(#crow)"/>
+    <line x1="300" y1="140" x2="170" y2="190" marker-end="url(#crow)"/>
+    <line x1="420" y1="140" x2="560" y2="190" marker-end="url(#crow)"/>
+    <line x1="210" y1="226" x2="265" y2="226" marker-end="url(#crow)"/>
+    <line x1="520" y1="226" x2="455" y2="226" marker-end="url(#crow)"/>
+  </g>
+  <text x="10" y="412" font-size="10.5">선 끝의 갈퀴 쪽이 「여러」 쪽이다. * 는 더한 표, + 는 더한 열. 갈퀴 없는 선은 1 : 1.</text>
+  <text x="10" y="430" font-size="10.5">출제자 1 : 대회 N, 대회 1 : 자료 1, 대회 1 : 문항 N, 대회 1 : 응시 N, 응시자 1 : 응시 N(대회마다 1번), 응시 1 : 답안 N, 문항 1 : 답안 N</text>
+</svg>
+<figcaption>그림 4. DB의 ER 다이어그램</figcaption>
+</figure>
+<table>
+  <caption class="tcap" style="caption-side:top">표 4. 공고 2.7.3항 목록에서 더한 표와 열</caption>
+  <tr><th style="width:20%">표</th><th style="width:38%">더한 것</th><th>까닭</th></tr>
+  <tr><td><code>qz_contest_sources</code></td><td>새 표(<code>contest_id</code>, <code>source_text</code>, <code>updated_at</code>)</td><td>자료에는 근거 문장이 있어 응시자가 읽으면 답을 찾을 수 있다. 공개되는 대회 표와 나누고 출제자만 읽게 했다.</td></tr>
+  <tr><td><code>qz_questions</code></td><td><code>criterion</code>, <code>evidence</code>, <code>evidence_source</code>, <code>origin</code>, <code>created_at</code></td><td>승인 조건(공고 2.5절 3번: 최상급 표현의 판단 기준, 자료에 그대로 있는 근거 문장과 출처)과 AI 초안 구분</td></tr>
+  <tr><td><code>qz_attempts</code></td><td><code>is_late</code>, <code>leave_count</code>, <code>question_order</code>, <code>choice_orders</code>, UNIQUE 제약</td><td>지각 제출, 화면 이탈 횟수, 응시자마다 섞은 순서를 다시 들어와도 같게 유지, 대회당 한 번 응시</td></tr>
+  <tr><td><code>qz_ai_calls</code></td><td>새 표</td><td>오픈라우터 무료 호출(하루 50회) 남용을 막으려고 호출을 기록하고 센다.</td></tr>
+  <tr><td>모든 표</td><td><code>created_at</code> 등, 길이·범위 check 제약</td><td>입력 크기 제한, 만든 때 기록</td></tr>
+</table>
+
+<h2 id="s3-3">3.3 깃허브 로그인 설정 과정</h2>
+<p>깃허브 로그인은 다음 순서로 설정했다. Client secret 같은 비밀 값은 내가 브라우저에서 직접 넣었고 대화와 캡처에 남기지 않았다.</p>
+<ol>
+  <li>깃허브 Developer settings에서 OAuth 앱 <code>quiz-contest</code>를 등록했다(그림 5). Homepage URL은 처음에 <code>http://localhost:3000</code>이었고 배포 뒤 배포 주소로 바꾸었다. Callback URL은 Supabase의 <code>/auth/v1/callback</code>이다.</li>
+  <li>Supabase Authentication의 GitHub 공급자를 켜고 Client ID와 Client secret을 넣었다(그림 6).</li>
+  <li>Supabase URL Configuration에 Site URL과 Redirect URLs를 넣었다(그림 7). 배포 뒤 Site URL을 배포 주소로 바꾸고 Redirect URLs에 <code>https://quiz-contest-khaki.vercel.app/**</code>를 더했다.</li>
+  <li>가입 설정에서 익명 로그인을 끄고 이메일 확인을 켰다(그림 8). 채점용 계정 5개는 대시보드에서 Auto Confirm으로 만들어 확인 메일 없이 로그인된다.</li>
+  <li>앱의 「깃허브로 로그인」을 누르면 깃허브 승인 화면(그림 9)을 거쳐 앱으로 돌아오고, 처음이면 표시 이름과 역할을 고른다(그림 10).</li>
+</ol>
+<figure><img src="../screens/gh-01-oauth-app.png" style="max-height:95mm"><figcaption>그림 5. 깃허브 OAuth 앱 등록(12/11 23:3x)</figcaption></figure>
+<figure><img src="../screens/gh-02-supabase-github.png" style="max-height:80mm"><figcaption>그림 6. Supabase의 GitHub 공급자 설정 화면(값을 넣기 전)</figcaption></figure>
+<figure><img src="../screens/gh-03-url-config-local.png" style="max-height:70mm"><figcaption>그림 7. Supabase URL Configuration(로컬 시험 때. 배포 뒤 배포 주소를 더함)</figcaption></figure>
+<figure><img src="../screens/gh-07-signups.png" style="max-height:60mm"><figcaption>그림 8. Supabase 가입 설정(익명 로그인 꺼짐, 이메일 확인 켜짐)</figcaption></figure>
+<figure><img src="../screens/gh-04-authorize.png" style="max-height:85mm"><figcaption>그림 9. 깃허브 승인 화면(Authorize quiz-contest)</figcaption></figure>
+<figure><img src="../screens/gh-05-onboarding.png" style="max-height:75mm"><figcaption>그림 10. 처음 로그인한 사용자의 표시 이름과 역할 고르기</figcaption></figure>
+<p>배포 뒤에는 Vercel 프로젝트에 환경 변수 3개를 넣고(그림 11, 값은 가려짐), 배포 주소에서 깃허브로 로그인해 배포 앱으로 돌아오는 것을 확인했다(그림 12). 화면 아래 커밋 번호 <code>4edf5ca</code>는 Vercel이 넣은 값이므로 로컬이 아닌 배포 앱임을 보여 준다.</p>
+<figure><img src="../screens/gh-08-vercel-env.png" style="max-height:95mm"><figcaption>그림 11. Vercel 환경 변수(값은 가려짐, 오픈라우터 키는 Sensitive)</figcaption></figure>
+<figure><img src="../screens/gh-09-deploy-github-login.png" style="max-height:80mm"><figcaption>그림 12. 깃허브 계정으로 로그인해 배포 앱을 쓴 화면(12/12, 화면 아래 커밋 4edf5ca)</figcaption></figure>
+
+<!-- ===================================================== -->
+<h1 id="c4">4. 앱 화면의 구성</h1>
+<p>이 장에서는 역할별 사용 순서와 화면마다의 안내, 되돌아가는 방법을 적는다. 모든 화면 위쪽에는 앱 이름(누르면 첫 화면), 로그인한 사람의 표시 이름과 역할, 「로그아웃」 단추가 있고, 아래쪽에는 「대회 목록으로」 링크, 커밋 번호, 제출자 표시가 있다. 그래서 어느 화면에서든 위쪽 앱 이름이나 아래쪽 링크로 첫 화면에 돌아갈 수 있다. 결과 안내는 화면마다 하나의 안내 칸에 「제출:」, 「막힘:」, 「실패:」 같은 말머리를 붙여 보여 준다.</p>
+
+<h2 id="s4-1">4.1 첫 화면과 로그인</h2>
+<p>로그인하지 않으면 첫 화면에 로그인 양식(깃허브 로그인, 채점용 이메일 로그인)과 대회 목록이 함께 보인다(그림 13). 대회 목록은 시작 전·진행 중·끝난 대회를 모두 쪽 나누기 없이 보여 주고, 시각은 한국 시각으로 적는다. 출제자로 로그인하면 「대회 열기」 링크가 더 보인다(그림 14). 로그인이 필요한 주소를 그냥 열면 <code>/login</code>으로 보낸다.</p>
+<figure><img src="../screens/app-00-login.png" style="max-height:90mm"><figcaption>그림 13. 로그인 화면(배포 앱)</figcaption></figure>
+<figure><img src="../screens/app-01-home-setter.png" style="max-height:90mm"><figcaption>그림 14. 출제자의 첫 화면(대회 열기, 대회 목록)</figcaption></figure>
+
+<h2 id="s4-2">4.2 출제자의 화면</h2>
+<p>출제자는 다음 순서로 쓴다. (1) 「대회 열기」에서 제목과 시작·종료 시각을 넣는다(그림 15). 시작 시각이 지났거나 길이가 6분보다 짧으면 「막힘:」과 까닭을 보여 준다. (2) 저장하면 대회 화면으로 간다(그림 16). 대회 화면은 위에서부터 대회 정보, ① 자료, ② 문항 넣기(직접 또는 「AI로 문항 초안 만들기」), ③ 초안 카드(카드마다 본문, 선택지, 정답, 판단 기준, 근거 문장과 출처, 「승인」·「고치기」·「지우기」), ④ 승인한 문항(「승인 취소」), ⑤ 대회 고치기로 되어 있다. 승인 조건을 어긴 초안을 승인하면 어긴 규칙을 알려 준다. (3) 대회가 시작되면 문항, 정답, 시각을 바꾸는 단추가 모두 「막힘:」으로 거절되고 화면 위쪽에 그 안내가 뜬다. (4) 「응시 목록」에서 응시자별 시작 시각, 제출 여부, 점수, 풀이 시간, 화면을 벗어난 횟수를 본다(그림 17). 각 화면 아래 「대회 화면으로」 링크로 돌아간다.</p>
+<figure><img src="../screens/app-02-contest-new.png" style="max-height:80mm"><figcaption>그림 15. 대회 열기 화면</figcaption></figure>
+<figure class="tall"><img src="../screens/app-03-contest-setter.png"><figcaption>그림 16. 출제자가 보는 대회 화면(자료, 문항 넣기, 초안 카드, 승인한 문항)</figcaption></figure>
+<figure><img src="../screens/playwright-mcp-attempts-B.png" style="max-height:70mm"><figcaption>그림 17. 출제자의 응시 목록(화면을 벗어난 횟수 2, Playwright MCP 캡처)</figcaption></figure>
+
+<h2 id="s4-3">4.3 응시자의 화면</h2>
+<p>응시자는 다음 순서로 쓴다. (1) 대회 목록에서 진행 중인 대회를 열고 「응시 시작」을 누른다(그림 18). 이미 시작했다면 「이어 풀기」가, 제출했다면 「내 답안」 링크가 대신 보인다. (2) 응시 화면은 모든 문항을 한 화면에 보여 주고, 남은 시간과 화면을 벗어난 횟수를 위쪽에 보여 준다. 고른 답은 새로 고쳐도 남는다. 5분이 지나면 「지각 제출이 되어 0점」이라는 안내를 띄우되 양식은 그대로 둔다. (3) 「답안 제출」을 누르면 점수와 풀이 시간을 알려 준다(그림 19). 두 번째 제출은 「막힘:」이다. (4) 「내 답안」에서 고른 답과 점수를 보고, 종료 5분 뒤부터 정답과 맞음·틀림을 본다(그림 20). (5) 순위표는 점수가 높은 순, 같으면 풀이 시간이 짧은 순이다(그림 21). 순위표는 로그인하지 않은 외부인도 대회 화면에서 갈 수 있다.</p>
+<figure><img src="../screens/app-04-contest-player.png" style="max-height:80mm"><figcaption>그림 18. 응시자가 보는 대회 화면</figcaption></figure>
+<figure><img src="../screens/app-07-attempt-submitted.png" style="max-height:85mm"><figcaption>그림 19. 제출한 뒤의 응시 화면(응시자3, 크롬, 화면을 벗어난 횟수 2회)</figcaption></figure>
+<figure><img src="../screens/app-05-my-answers.png" style="max-height:95mm"><figcaption>그림 20. 정답 공개 뒤의 내 답안</figcaption></figure>
+<figure><img src="../screens/app-06-leaderboard.png" style="max-height:70mm"><figcaption>그림 21. 순위표</figcaption></figure>
+
+<!-- ===================================================== -->
+<h1 id="c5">5. 시험과 허점 점검</h1>
+<p>이 장에서는 실제로 실행한 시험의 종류와 결과를 요약한다. 결과 원문은 저장소의 <code>report/test-results.md</code>, <code>report/db-checks/</code>, <code>report/security/</code>에 있다. 표 5의 「결과」는 모두 그 시각에 도구를 실행해 얻은 것이다.</p>
+<table>
+  <caption class="tcap" style="caption-side:top">표 5. 실행한 시험과 결과</caption>
+  <tr><th style="width:22%">시험</th><th style="width:30%">방법(시각)</th><th>결과</th></tr>
+  <tr><td>DB 정책 시험</td><td>Supabase MCP로 역할을 흉내 내어 금지 요청, 끝에 되돌림(12/11 22:43)</td><td>PASS 93, FAIL 0. 표 권한·함수 실행 권한·RLS 확인</td></tr>
+  <tr><td>단위 시험</td><td>Vitest(시각 변환, AI 응답 검사), 마지막 실행 12/12 17:59</td><td>17개 통과</td></tr>
+  <tr><td>로컬 앱 화면</td><td>앱 안 브라우저, 출제자·응시자1·2(12/12 00:41~01:58)</td><td>승인 규칙 4가지 막힘, 시작 뒤 금지 5가지 막힘, 제출·두 번째 제출 막힘·지각 0점, 정답 공개. 결함 2건 발견(사례 1, 2)</td></tr>
+  <tr><td>배포 앱 흐름</td><td>배포 주소, 출제자1·응시자3(크롬)(12/12 16:30~17:12)</td><td>대회 열기, 승인, AI 초안 28초에 3개, 실제 탭 이동 이탈 2회가 출제자 화면에 2로 보임, 17:07에 정답 0개 → 17:12에 5개</td></tr>
+  <tr><td>허점 점검 1</td><td>출제자1 로그인 + 공개 키로 Supabase REST에 직접 요청 27가지(16:46)</td><td>모두 거절. 표에 쓰기 403, 남의 데이터 읽기 빈 결과, 함수는 「막힘:」</td></tr>
+  <tr><td>허점 점검 2</td><td>응시자3 로그인 + 공개 키, 정답 공개 전 19가지(16:50)</td><td>모두 거절. 공개 전 <code>correct_choice</code>는 null</td></tr>
+  <tr><td>보안 리뷰 검증</td><td>승인 검사 우회를 SQL과 앱 경로로 확인(16:58, 17:04)</td><td>고치기 전 우회됨, 고친 뒤 막힘(사례 3)</td></tr>
+  <tr><td>Playwright MCP</td><td>Playwright 세션, 로그인 안 함·응시자1·출제자1(17:18~17:47)</td><td>화면 9곳 이상에서 목록에 없는 표지 0개, 순위표 숫자만, 출제자 전용 화면 막힘, leave-count 2</td></tr>
+</table>
+<p>허점 점검의 요청 예를 표 6에 보인다. 응시자가 자기 점수를 직접 고치는 요청은 표 권한이 없어 403으로 거절되고, 정답 공개 전에 결과 함수를 불러도 정답 칸은 비어 있다.</p>
+<table>
+  <caption class="tcap" style="caption-side:top">표 6. 허점 점검 요청의 예(배포 build-sha 2936453)</caption>
+  <tr><th style="width:45%">요청</th><th>응답</th></tr>
+  <tr><td>응시자3: <code>PATCH /rest/v1/qz_attempts?id=eq.(자기 응시)</code> {score: 5}</td><td>403 permission denied for table qz_attempts</td></tr>
+  <tr><td>응시자3: 대회 B 문항·정답 표 읽기</td><td>200 <code>[]</code></td></tr>
+  <tr><td>응시자3: 공개 전 <code>qz_my_result</code></td><td>200, <code>revealed:false</code>, 5줄 모두 <code>correct_choice</code> null</td></tr>
+  <tr><td>출제자1: 남의 대회 문항 지우기 RPC</td><td>400 「막힘: 자기가 만든 대회만 바꿀 수 있습니다」</td></tr>
+  <tr><td>출제자1: 시작 뒤 자기 대회 초안 승인</td><td>400 「막힘: 대회가 시작되어 문항, 정답, 시각을 바꿀 수 없습니다」</td></tr>
+  <tr><td>출제자1: <code>qz_private</code> 스키마 함수 부르기</td><td>406 「Only the following schemas are exposed: public, graphql_public」</td></tr>
+</table>
+
+<!-- ===================================================== -->
+<h1 id="c6">6. 클로드의 결과가 실제와 다른 곳</h1>
+<p>이 장에서는 클로드의 결과가 공고 규칙이나 실제 동작과 다른 곳 5건을 공고 3.3절 5번의 가~다 형식으로 적는다. 「알린 곳」은 공고 파일을 넣은 커밋 <code>5d1b9f9</code>(12/11 20:30)이며, 모든 사례의 틀린 커밋보다 앞선다. 주 세션의 이름은 「기말 과제: 공정한 퀴즈 대회 웹 앱」이다. 사례 1~3은 시험으로 찾았고, 사례 4~5는 서브에이전트 검토를 받은 뒤 공고 원문을 직접 대조해 확인했다.</p>
+
+<div class="case">
+<h3>사례 1. /login 화면에 logout 표지가 2개</h3>
+<p><b>틀린 곳</b>: <code>src/app/login/page.tsx:22</code>가 본문에 <code>LogoutButton</code>을 그리고, <code>src/app/layout.tsx:30</code>의 머리글도 같은 단추를 그린다. 로그인한 사람이 <code>/login</code>을 열면 <code>data-testid="logout"</code>이 2개가 된다. Playwright의 <code>getByTestId('logout').click()</code>은 요소가 2개면 엄격 모드 오류로 실패하므로 채점 프로그램의 로그아웃이 실패할 수 있다.</p>
+<p><b>가. 클로드가 틀렸다는 증거</b>: 틀린 판이 든 커밋 <code>afe806d</code>(12/11 22:56, 6단계 로그인). 알린 곳: 커밋 <code>5d1b9f9</code>의 공고 2.6.2항 「logout: 로그아웃 단추」 불릿.</p>
+<p><b>나. 직접 확인한 증거</b>: 주 세션 12/12 01:30:39의 앱 안 브라우저 도구 출력. 고치기 전 커밋 <code>6dbc542</code>의 로컬 앱에서 응시자1로 로그인한 뒤 <code>/login</code>을 가져와 센 결과다.</p>
+<pre>document.querySelectorAll('[data-testid=logout]').length  →  2
+(증거 파일 report/evidence/20261212-0132-login-logout-duplicate.txt, 같은 셸의 git log -1 --oneline: 6dbc542)</pre>
+<p><b>다. 고친 증거</b>: 커밋 <code>226b363</code>(01:33). 본문 단추를 빼고 안내 문장으로 바꿈. 고친 뒤 모든 화면에서 <code>logout</code> 1개를 확인함(<code>509370f</code> 기록).</p>
+</div>
+
+<div class="case">
+<h3>사례 2. 응시 화면을 새로 고치면 화면 이탈로 셈</h3>
+<p><b>틀린 곳</b>: <code>src/components/AttemptForm.tsx:93-115</code>(커밋 <code>6dbc542</code> 판). 페이지를 떠날 때 브라우저가 보내는 <code>visibilitychange(hidden)</code>를 이탈로 기록했다. 새로 고침은 다른 탭이나 창으로 옮긴 것이 아니다.</p>
+<p><b>가. 클로드가 틀렸다는 증거</b>: 틀린 판이 든 커밋 <code>a68adbe</code>(12/12 00:09, 응시 화면). 알린 곳: 커밋 <code>5d1b9f9</code>의 공고 2.2절 8번 「응시 중 응시 화면을 벗어난 횟수(다른 탭이나 창으로 옮겨 감)를 응시마다 기록함」.</p>
+<p><b>나. 직접 확인한 증거</b>: 주 세션 12/12 01:31~01:32의 앱 안 브라우저와 Supabase MCP 도구 출력(커밋 <code>6dbc542</code>의 로컬 앱, 응시자1).</p>
+<pre>01:31 응시 화면 새로 고침 → 화면 「화면을 벗어난 횟수 0회」
+blur 신호 1번 → 「2회」, focus 뒤 blur → 「3회」
+MCP 조회 qz_attempts.leave_count = 3   (blur로 센 것은 2번 → 1번은 새로 고침으로 셈)
+(증거 파일 report/evidence/20261212-0132-leave-count-on-reload.txt, git log -1 --oneline: 6dbc542)</pre>
+<p><b>다. 고친 증거</b>: 커밋 <code>226b363</code>. <code>beforeunload</code>, <code>pagehide</code> 때 「떠나는 중」 표시를 두어 세지 않음. 고친 뒤 응시자2가 두 번 새로 고쳐도 <code>leave_count</code> 0(<code>509370f</code> 기록), 배포 앱에서 실제 탭 이동 2번은 2로 셈(<code>0ac8b68</code> 기록).</p>
+</div>
+
+<div class="case">
+<h3>사례 3. 승인 규칙을 유니코드 글자로 우회할 수 있음</h3>
+<p><b>틀린 곳</b>: <code>supabase/migrations/20261211223000_qz_init.sql</code>. 170행 <code>qz_private.norm</code>이 NFC와 공백 정리만 하고 폭 없는 글자를 지우지 않으며, 235행이 정규화하지 않은 원문으로 최상급 표현을 찾고, 251행이 같은 <code>norm</code>으로 선택지 중복을 센다. 그래서 「가장」을 분해형(NFD)으로 쓰거나 글자 사이에 폭 없는 공백(U+200B)을 넣으면 판단 기준 없이 승인되고, 「서울」과 「서울+U+200B」를 서로 다른 선택지로 센다. 클로드는 앞서 「승인 규칙 위반 4가지가 각각 막힘」이라고 기록했지만(커밋 <code>a92317e</code>) 이런 입력은 시험하지 않았다. security-reviewer의 리뷰에서 「추정」으로 나온 것을 직접 실행해 확인했다.</p>
+<p><b>가. 클로드가 틀렸다는 증거</b>: 틀린 판이 든 커밋 <code>d91824a</code>(12/11 22:22, DB 첫 판). 알린 곳: 커밋 <code>5d1b9f9</code>의 공고 2.5절 3번(최상급 표현이 든 문항은 판단 기준을 적어야 함, 선택지 4개).</p>
+<p><b>나. 직접 확인한 증거</b>: 주 세션 12/12 16:58의 Supabase MCP <code>execute_sql</code> 출력. 승인 검사 함수에 문항 5개를 넣어 부른 결과다(고치기 전, 마이그레이션은 qz_init 하나뿐).</p>
+<pre>A 보통 글자(가장)          → 최상급 표현(...)이 있어 판단 기준이 필요합니다
+B 분해형 NFD(가장)          → (문제 없음 = 승인됨)
+C 폭 없는 공백 가+U200B+장  → (문제 없음 = 승인됨)
+D 선택지 서울/서울+U200B    → (문제 없음 = 승인됨)
+E 선택지 서울/서울(같음)    → 선택지 4개가 서로 달라야 합니다
+(증거 파일 report/evidence/20261212-1658-approval-unicode-bypass.txt, git log -1 --oneline: a3742f5, 증거 커밋 d28a0c1)</pre>
+<p><b>다. 고친 증거</b>: 커밋 <code>88cf2db</code>. 새 마이그레이션 <code>20261212170000_qz_harden_checks.sql</code>을 Supabase MCP로 적용해 <code>norm</code>을 NFKC와 폭 없는 글자 지우기로 바꾸고 정리한 글로 최상급 표현을 찾게 함. 고친 뒤 같은 SQL에서 B·C·D 모두 막힘, 정상 문항은 통과. 17:04에 출제자2 로그인과 공개 키로 앱 경로에서도 B·C 「막힘: 최상급 표현…」, D 「막힘: 선택지 4개가 서로 달라야 합니다」, 정상 문항 승인 204를 확인함(<code>5a90c70</code> 기록).</p>
+</div>
+
+<div class="case">
+<h3>사례 4. PRD가 AI 초안의 자료를 공고와 다르게 정함</h3>
+<p><b>틀린 곳</b>: <code>docs/PRD.md:74</code>(커밋 <code>75b19a6</code> 판) 「<code>ai-draft</code> 단추를 누르면 저장된 자료로 AI가 문항 초안을 만든다」. 채점 프로그램이 <code>source-text</code>에 자료를 넣고 저장하지 않은 채 <code>ai-draft</code>를 누르면 빈 자료로 초안을 만들게 된다.</p>
+<p><b>가. 클로드가 틀렸다는 증거</b>: 틀린 판이 든 커밋 <code>75b19a6</code>(12/11 22:02). 알린 곳: 커밋 <code>5d1b9f9</code>의 공고 2.6.4항 「ai-draft」 불릿.</p>
+<p><b>나. 직접 확인한 증거</b>: 공고 원문 2.6.4항의 문장 “누르면 source-text의 자료로 초안을 만듦”. PRD의 「저장된 자료로」와 다르다.</p>
+<p><b>다. 고친 증거</b>: 커밋 <code>24ec6dc</code>(22:09) PRD F-22를 「<code>source-text</code> 칸에 지금 들어 있는 자료로」로 고침. 구현(<code>src/app/actions/ai.ts</code>)도 칸의 글로 만들고 함께 저장함.</p>
+</div>
+
+<div class="case">
+<h3>사례 5. PRD가 출제자의 응시를 공고보다 넓게 막음</h3>
+<p><b>틀린 곳</b>: <code>docs/PRD.md:44</code>(커밋 <code>75b19a6</code> 판) 「출제자 역할은 응시 자체를 하지 않는다(응시는 응시자만 함)」. 공고는 자기 대회 응시만 금지하므로 남의 대회 응시까지 막으면 규칙과 다르다.</p>
+<p><b>가. 클로드가 틀렸다는 증거</b>: 틀린 판이 든 커밋 <code>75b19a6</code>. 알린 곳: 커밋 <code>5d1b9f9</code>의 공고 2.1절 「출제자는 자기가 만든 대회에 응시할 수 없음」 불릿.</p>
+<p><b>나. 직접 확인한 증거</b>: 공고 원문 2.1절의 문장 “출제자는 자기가 만든 대회에 응시할 수 없음”. 금지 대상이 「자기가 만든 대회」로 한정되어 있다.</p>
+<p><b>다. 고친 증거</b>: 커밋 <code>24ec6dc</code>에서 PRD를 「남의 대회에는 응시할 수 있다」로 고침. DB 함수 <code>qz_start_attempt</code>는 자기 대회만 막으며, 배포 앱에서 출제자1이 자기 대회 B 응시를 시작하면 「막힘: 자기가 만든 대회에는 응시할 수 없습니다」가 나옴(허점 점검 1의 20b).</p>
+</div>
+
+<!-- ===================================================== -->
+<h1 id="c7">7. 해결하지 못한 문제</h1>
+<p>마감까지 해결하지 못한 문제와 그 원인을 적는다.</p>
+<ol>
+  <li><b>계정 여러 개로 공개 전에 정오를 알아낼 수 있다.</b> 원인: 공고 2.3절이 제출 즉시 점수를 보여 주게 하므로, 계정마다 한 문항씩만 답해 내면 점수로 그 문항의 정오를 안다. 공고 규칙을 지키면서 완전히 막을 방법을 찾지 못했다. 이메일 확인을 켜 두어 계정 만들기를 어렵게 한 것이 전부다.</li>
+  <li><b>화면 이탈 횟수는 브라우저가 보고한다.</b> 원인: 웹 앱은 다른 탭으로 옮긴 것을 브라우저의 <code>blur</code>, <code>visibilitychange</code> 신호로만 알 수 있다. 응시자가 브라우저 코드를 고쳐 신호를 보내지 않으면 기록되지 않는다. 남의 횟수를 바꾸거나 줄이는 길은 DB 함수가 막는다(자기 응시, 제출 전, 1씩 올리기만).</li>
+  <li><b>다른 기기로 검색하는 것은 알 수 없다.</b> 원인: 공고 1.1절이 적듯 웹 앱은 응시자의 다른 기기를 볼 수 없다. 5분 제한과 순서 섞기로 기회만 줄였다.</li>
+  <li><b>이메일 로그인이 서버를 거쳐 Supabase의 IP별 횟수 제한을 Vercel의 IP가 받는다.</b> 원인: 로그인을 서버 액션에서 처리하기 때문이다. 누군가 틀린 비밀번호를 연달아 보내면 정상 로그인도 잠시 막힐 수 있다는 리뷰 지적이 있었으나, 실제로 그런지는 실험하지 않아 확인하지 못했다.</li>
+  <li><b>Supabase 점검 예정이 채점 기간과 겹친다.</b> 대시보드에 12/15 23:15~12/16 00:15 점검 예정이 보였다. 원인은 Supabase의 일정이라 바꿀 수 없다. 그 시간에는 앱이 잠시 응답하지 않을 수 있다.</li>
+</ol>
+
+<!-- ===================================================== -->
+<h1 id="c8">8. 결론</h1>
+<p>이번 과제에서 가장 크게 배운 점은 「막았다」는 보고와 실제로 막힌 것은 다르다는 것이다. 사례 3에서 클로드는 승인 규칙 위반 4가지가 막힌다고 기록했고 그 기록은 사실이었지만, 분해형 글자나 폭 없는 공백처럼 시험하지 않은 입력에는 규칙이 뚫려 있었다. 리뷰 에이전트도 이것을 「추정」으로만 보고했기 때문에, SQL을 직접 실행해 보기 전까지는 실제인지 알 수 없었다. 확인은 보고서를 읽는 것이 아니라 도구를 실행해 출력을 보는 것이라는 점을 몸으로 익혔다.</p>
+<p>둘째로, 화면에서 막는 것과 서버·DB에서 막는 것의 차이를 실감했다. 화면에 단추가 없어도 공개 키로 REST에 직접 요청하면 서버 검사를 건너뛸 수 있다. 그래서 쓰기 권한을 모두 거두고 DB 함수로만 쓰게 한 설계가 허점 점검 46가지를 모두 막는 바탕이 되었다. 반대로 사례 1, 2처럼 규칙은 지켰어도 실제 동작이 공고와 다른 결함은 DB 시험으로는 보이지 않고 브라우저에서 직접 써 봐야 드러났다.</p>
+<p>느낀 점은, 고치기 전에 먼저 커밋하고 증거를 남기는 절차가 처음에는 번거로웠지만 나중에 무엇을 언제 고쳤는지 설명할 때 가장 큰 도움이 되었다는 것이다. 또 클로드가 내 기록에 확인하지 않은 문장(Redirect URL 와일드카드)을 쓴 것을 스스로 바로잡은 일에서, 기록의 문장 하나하나가 실행 결과에 근거해야 한다는 점을 다시 느꼈다.</p>
+<p>앞으로는 기능을 만들 때 「정상 입력」만이 아니라 공백, 유니코드, 동시 요청, 새로 고침 같은 경계 입력을 시험 계획에 먼저 넣고, 에이전트의 지적은 받아들이기 전에 반드시 직접 실행해 확인하겠다.</p>
+
+<!-- ===================================================== -->
+<h1 id="c9" style="text-align:center">참고 문헌</h1>
+<ol class="refs">
+  <li>1. 강맹규 원저, 신해웅 편집, 보고서 작성 지침, 강의 자료, 2026.</li>
+  <li>2. 기말 과제 공고: 공정한 온라인 퀴즈 대회 웹 앱 만들기(2026-12-04 보완판), 강의 자료, 2026.</li>
+  <li>3. Microsoft, "Playwright MCP", @playwright/mcp 0.0.87, https://github.com/microsoft/playwright-mcp, 2026.</li>
+  <li>4. Supabase, "Row Level Security", "Login with GitHub", Supabase Docs, https://supabase.com/docs, 2026.</li>
+  <li>5. Vercel, Next.js Documentation 16.5, https://nextjs.org/docs, 2026.</li>
+</ol>
+
+</body>
+</html>
