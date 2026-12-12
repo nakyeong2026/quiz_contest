@@ -1,0 +1,28 @@
+# 증거: 승인 규칙(공고 2.5절) 유니코드 우회 — 고치기 전
+시각(KST): 2026-12-12 16:58:54
+$ git log -1 --oneline
+a3742f5 README: 앱 주소, 역할별 쓰는 법, 접근 제한 방식(2가지 함께), 바꾼 DB 구조, 문서 경로
+배포 build-sha: 2936453 이후 a3742f5까지 DB 변경 없음. DB 마이그레이션: 20261211133840 qz_init 하나뿐
+
+## 실행한 SQL (Supabase MCP execute_sql, 승인 검사 함수 qz_private.approval_problem을 직접 부름. 표에 쓰지 않음)
+with src as (select '서울은 한국에서 인구가 가장 많은 도시이다. 출처: 시험' as s),
+cases(name, body, choices) as (values
+ ('A 보통 글자(가장)', '한국에서 인구가 가장 많은 도시는?', array['서울','부산','대구','인천']),
+ ('B 분해형 NFD(가장)', normalize('한국에서 인구가 가장 많은 도시는?', NFD), array['서울','부산','대구','인천']),
+ ('C 폭 없는 공백 가+U200B+장', '한국에서 인구가 가'||chr(8203)||'장 많은 도시는?', array['서울','부산','대구','인천']),
+ ('D 선택지 서울/서울+U200B', '한국의 수도는?', array['서울','서울'||chr(8203),'부산','대구']),
+ ('E 선택지 서울/서울(같음)', '한국의 수도는?', array['서울','서울','부산','대구']))
+select c.name,
+  coalesce(qz_private.approval_problem(
+    row(gen_random_uuid(), gen_random_uuid(), c.body, c.choices, 1::smallint, false, '', '서울은 한국에서 인구가 가장 많은 도시이다.', '시험', 'manual', now())::public.qz_questions,
+    (select s from src)), '(문제 없음 = 승인됨)') as approval_problem
+from cases c
+
+## 출력 원문
+[{"name":"A 보통 글자(가장)","approval_problem":"최상급 표현(가장, 최초, 최고, 제일, 최대, 최소)이 있어 판단 기준이 필요합니다"},{"name":"B 분해형 NFD(가장)","approval_problem":"(문제 없음 = 승인됨)"},{"name":"C 폭 없는 공백 가+U200B+장","approval_problem":"(문제 없음 = 승인됨)"},{"name":"D 선택지 서울/서울+U200B","approval_problem":"(문제 없음 = 승인됨)"},{"name":"E 선택지 서울/서울(같음)","approval_problem":"선택지 4개가 서로 달라야 합니다"}]
+
+## 해석
+- 판단 기준 없이 최상급 표현이 든 문항(B, C)과 같은 선택지가 2개인 문항(D)이 승인 검사를 통과함 → 공고 2.5절 승인 조건을 우회할 수 있음
+- 원인(supabase/migrations/20261211223000_qz_init.sql): has_superlative가 정규화하지 않은 원문을 검사(:235), norm()이 NFC와 공백 정리만 하고 폭 없는 글자를 지우지 않음(:170), 선택지 중복도 그 norm()으로 셈(:251)
+- 찾은 경위: security-reviewer 서브에이전트 리뷰(2026-12-12 16:5x KST)의 「추정」 1번을 위 SQL로 직접 확인함
+- 클로드가 틀린 곳: 같은 세션 앞쪽의 단계 7~10 확인 기록(커밋 a92317e, report/test-results.md)에서 「승인 규칙 위반 4가지가 각각 막힘」, 「공백 정리 동작」이라고 보고했으나, 유니코드 우회는 시험하지 않았음
